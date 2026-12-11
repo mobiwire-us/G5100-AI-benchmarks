@@ -51,7 +51,7 @@ function goToSection(id: string) {
           class="rounded-full px-4 py-2 text-sm font-medium text-[#546452] transition-colors hover:bg-[#f0f8e6] hover:text-brand-deep"
           active-class="bg-[#f0f8e6] text-brand-deep"
         >
-          PR2 Results
+          GenAI Result
         </RouterLink>
       </nav>
 
@@ -91,7 +91,7 @@ function goToSection(id: string) {
         active-class="bg-[#f0f8e6] text-brand-deep"
         @click="open = false"
       >
-        PR2 Results
+        GenAI Result
       </RouterLink>
     </nav>
   </header>
