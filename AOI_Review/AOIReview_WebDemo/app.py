@@ -6,6 +6,7 @@ import argparse
 import base64
 import io
 import os
+import platform
 import time
 from pathlib import Path
 
@@ -23,6 +24,49 @@ GALLERY = []
 PAGE_SIZE = 9
 STATS = {"total_inferences": 0, "total_time_ms": 0.0, "start_time": time.time()}
 
+EP_VERSION = os.environ.get("AOI_EP_VERSION", "v0.4.0")
+RUNTIME = {
+    "ort": ort.__version__, "providers": [], "ep": "CPUExecutionProvider",
+    "ep_registered": False, "ep_lib": "", "ep_version": EP_VERSION,
+    "arch": "", "chip": "", "os": "", "neuron": False,
+}
+
+
+def probe_platform():
+    """采集平台信息：SoC 型号、架构、OS、Neuron runtime 是否存在。"""
+    info = {"arch": platform.machine(), "chip": "", "os": "", "neuron": False}
+    for p in ("/proc/device-tree/model", "/sys/firmware/devicetree/base/model"):
+        try:
+            m = Path(p).read_text(errors="ignore").replace("\x00", "").strip()
+            if m:
+                info["chip"] = m
+                break
+        except Exception:
+            pass
+    if not info["chip"]:
+        try:
+            for line in Path("/proc/cpuinfo").read_text(errors="ignore").splitlines():
+                low = line.lower()
+                if low.startswith("model name") or low.startswith("hardware"):
+                    info["chip"] = line.split(":", 1)[1].strip()
+                    break
+        except Exception:
+            pass
+    info["chip"] = info["chip"] or platform.processor() or "unknown"
+    try:
+        info["os"] = f"{platform.system()} {platform.release()}"
+    except Exception:
+        pass
+    for name in ("libneuron.so", "libneuronrt.so", "libneuron_rt.so", "libneuron_hal.so"):
+        try:
+            import ctypes
+            ctypes.CDLL(name)
+            info["neuron"] = True
+            break
+        except Exception:
+            continue
+    return info
+
 
 def init_session(model_path, ep):
     global SESSION, USE_NPU
@@ -30,17 +74,23 @@ def init_session(model_path, ep):
     so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
     providers = ["CPUExecutionProvider"]
     if ep == "neuropilot":
-        ep_lib = str(Path(__file__).parent / "lib" / "libonnxruntime_providers_neuropilot.so")
+        ep_lib = Path(__file__).parent / "lib" / "libonnxruntime_providers_neuropilot.so"
+        RUNTIME["ep_lib"] = ep_lib.name
         try:
             # v0.4.0 起：缺少 Neuron runtime 会直接注册失败，需显式兜底
-            ort.register_execution_provider_library("NeuroPilot", ep_lib)
+            ort.register_execution_provider_library("NeuroPilot", str(ep_lib))
             providers = ["NeuroPilot", "CPUExecutionProvider"]
+            RUNTIME["ep_registered"] = True
         except Exception as e:
             print(f"[app] NeuroPilot EP 注册失败，回退 CPU: {e}")
     SESSION = ort.InferenceSession(str(model_path), so, providers=providers)
     active = SESSION.get_providers()
     USE_NPU = "NeuroPilot" in active
+    RUNTIME["providers"] = active
+    RUNTIME["ep"] = "NeuroPilot" if USE_NPU else "CPUExecutionProvider"
+    RUNTIME.update(probe_platform())
     print(f"[app] providers={active} npu={USE_NPU}")
+    print(f"[app] platform arch={RUNTIME['arch']} chip={RUNTIME['chip']} neuron={RUNTIME['neuron']}")
 
 
 def preprocess(image):
@@ -178,7 +228,7 @@ html[data-theme="mobi"] .card .verdict{text-shadow:none}
 .main{display:flex;gap:12px;flex:1;min-height:0;margin-top:8px}
 .left{flex:1;display:flex;flex-direction:column;min-width:0}
 .right{width:270px;display:flex;flex-direction:column;gap:8px;flex-shrink:0;overflow-y:auto}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:14px;flex:1;min-height:0;transition:opacity .12s}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:14px;padding:18px;flex:1;min-height:0;transition:opacity .12s}
 .grid.fading{opacity:.3}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px;display:flex;flex-direction:column;min-height:0;animation:fadeIn .2s ease;position:relative;overflow:hidden}
 .card.ng{border-color:var(--ng-border);box-shadow:inset 0 0 38px rgba(163,95,90,.16),inset 0 0 8px rgba(163,95,90,.26)}
@@ -188,6 +238,14 @@ html[data-theme="mobi"] .card .verdict{text-shadow:none}
 .card.ng .imgbox::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 42px rgba(163,95,90,.22);pointer-events:none}
 .card.ok .imgbox::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 42px rgba(78,135,96,.18);pointer-events:none}
 .card img{width:100%;height:100%;object-fit:contain}
+.card .imgbox img{cursor:pointer;transition:filter .15s}
+.card .imgbox img:hover{filter:brightness(1.18)}
+.card.busy{opacity:.55}
+.card.busy .verdict{color:var(--muted)!important;text-shadow:none!important}
+.card.flash{animation:pulseAccent .9s ease}
+@keyframes pulseAccent{0%{box-shadow:0 0 0 0 var(--accent)}35%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
+.card .single{position:absolute;top:5px;right:6px;font-size:9px;font-weight:700;letter-spacing:.4px;padding:1px 5px;border-radius:3px;background:var(--accent);color:var(--btn-hover-fg);opacity:0;transition:opacity .2s}
+.card.single-shot .single{opacity:1}
 .card .info{padding-top:6px;flex-shrink:0}
 .card .row1{display:flex;justify-content:space-between;align-items:center;padding:0 2px}
 .card .verdict{font-size:22px;font-weight:900;letter-spacing:.5px;line-height:1}
@@ -268,6 +326,16 @@ button:disabled{opacity:.35;cursor:not-allowed}
 <div class="metric"><span data-i18n="model">模型</span><span class="val" style="font-size:10px">ResNet18 · ONNX</span></div>
 </div>
 <div class="panel">
+<h3 data-i18n="runtimeEnv">运行时环境 · On-Device</h3>
+<div class="metric"><span data-i18n="ortVer">ONNX Runtime</span><span class="val" id="rtOrt">--</span></div>
+<div class="metric"><span data-i18n="epVer">NeuroPilot EP</span><span class="val" id="rtEp">--</span></div>
+<div class="metric"><span data-i18n="provList">Providers</span><span class="val" id="rtProv" style="font-size:9px">--</span></div>
+<div class="metric"><span data-i18n="neuronRt">Neuron Runtime</span><span class="val" id="rtNeuron">--</span></div>
+<div class="metric"><span data-i18n="soc">SoC</span><span class="val" id="rtChip" style="font-size:9px">--</span></div>
+<div class="metric"><span data-i18n="archInfo">架构</span><span class="val" id="rtArch">--</span></div>
+<div class="metric"><span data-i18n="osVer">系统</span><span class="val" id="rtOs" style="font-size:9px">--</span></div>
+</div>
+<div class="panel">
 <h3 data-i18n="modelInfo">模型内部信息</h3>
 <div class="metric"><span data-i18n="architecture">网络结构</span><span class="val" id="miArch">--</span></div>
 <div class="metric"><span data-i18n="params">参数量</span><span class="val" id="miParams">--</span></div>
@@ -297,20 +365,20 @@ button:disabled{opacity:.35;cursor:not-allowed}
 <script>
 const PAGES={{pages}};let cur=0;let lang='en';
 const I18N={
- zh:{title:'SMT AOI 复判系统',running:'系统运行中',prev:'上一页',next:'下一页',hint:'← → 键翻页 · 每次翻页实时模型推理',
+ zh:{title:'SMT AOI 复判系统',running:'系统运行中',prev:'上一页',next:'下一页',hint:'← → 键翻页 · 每次翻页实时模型推理 · 双击图片重新推理',dblHint:'双击重新推理',
   platform:'平台状态 · Genio 720',cpuUse:'CPU 占用',cpuFreq:'CPU 频率',temp:'芯片温度',memUse:'内存占用',
   aiEngine:'AI 推理引擎',provider:'Execution Provider',infMode:'推理模式',totalInf:'累计推理',avgMs:'平均耗时/张',
   model:'模型',coreFreq:'CPU 核心频率 (MHz)',collecting:'采集中…',page:'第 {p} / {n} 页',inferring:' · 推理中',
   truth:'真值',conf:'置信',confH:'高',confM:'中',confL:'低',trueNG:'真NG',
-  modelInfo:'模型内部信息',architecture:'网络结构',params:'参数量',layers:'层数',inputShape:'输入',outputShape:'输出',
+  runtimeEnv:'运行时环境 · On-Device',ortVer:'ONNX Runtime',epVer:'NeuroPilot EP',provList:'Providers',neuronRt:'Neuron Runtime',soc:'SoC',archInfo:'架构',osVer:'系统',epOk:'已注册',epMissing:'未注册',neuronYes:'已安装',neuronNo:'未检测到',modelInfo:'模型内部信息',architecture:'网络结构',params:'参数量',layers:'层数',inputShape:'输入',outputShape:'输出',
   modelSize:'模型大小',opset:'ONNX Opset',inferCount:'推理节点数',clsStat:'分类统计（本页）',pageNG:'本页真NG',pageOK:'本页真OK',agree:'预测一致率',
   basis:'依据',autoPlay:'自动翻页',interval:'间隔',none:'不自动',footModel:'模型 V3 · ResNet18 · ONNX Runtime',defects:{缺件:'缺件',翻件:'翻件',偏位:'偏位',少锡:'少锡',短路:'散锡/短路',散锡:'散锡',读取失败:'读取失败',无非空区域:'无可识别区域',目标过小:'目标过小',未检出明显缺陷特征:'未检出明显缺陷'}},
- en:{title:'SMT AOI Review System',running:'System Online',prev:'Prev',next:'Next',hint:'← → arrow keys · Real-time inference per page',
+ en:{title:'SMT AOI Review System',running:'System Online',prev:'Prev',next:'Next',hint:'← → arrow keys · Real-time inference per page · double-click to re-infer',dblHint:'Double-click to re-infer',
   platform:'Platform Status · Genio 720',cpuUse:'CPU Usage',cpuFreq:'CPU Freq',temp:'Chip Temp',memUse:'Memory',
   aiEngine:'AI Inference Engine',provider:'Execution Provider',infMode:'Inference Mode',totalInf:'Total Inferences',avgMs:'Avg ms/img',
   model:'Model',coreFreq:'CPU Core Frequency (MHz)',collecting:'Collecting…',page:'Page {p} / {n}',inferring:' · Inferring',
   truth:'GT',conf:'Conf',confH:'High',confM:'Med',confL:'Low',trueNG:'True NG',
-  modelInfo:'Model Internals',architecture:'Architecture',params:'Parameters',layers:'Layers',inputShape:'Input',outputShape:'Output',
+  runtimeEnv:'Runtime · On-Device',ortVer:'ONNX Runtime',epVer:'NeuroPilot EP',provList:'Providers',neuronRt:'Neuron Runtime',soc:'SoC',archInfo:'Arch',osVer:'OS',epOk:'registered',epMissing:'not registered',neuronYes:'installed',neuronNo:'not found',modelInfo:'Model Internals',architecture:'Architecture',params:'Parameters',layers:'Layers',inputShape:'Input',outputShape:'Output',
   modelSize:'Model Size',opset:'ONNX Opset',inferCount:'Graph Nodes',clsStat:'Page Statistics',pageNG:'True NG',pageOK:'True OK',agree:'Agreement',
   basis:'Basis',autoPlay:'Auto-play',interval:'Interval',none:'Off',footModel:'Model V3 · ResNet18 · ONNX Runtime',defects:{缺件:'Missing',翻件:'Flipped',偏位:'Misaligned',少锡:'Insufficient Solder',短路:'Bridge',散锡:'Solder Spatter',读取失败:'Read Error',无非空区域:'No Region',目标过小:'Too Small',未检出明显缺陷特征:'No Obvious Defect'}}
 };
@@ -320,6 +388,7 @@ function applyLang(){
  document.getElementById('langBtn').textContent=lang==='zh'?'EN':'中';
  document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(I18N[lang][k])el.textContent=I18N[lang][k];});
  if(window._lastData)render(window._lastData);
+ if(_runtime)applyRuntime(_runtime);
  updatePageLabel(cur,false);
 }
 function toggleLang(){lang=lang==='zh'?'en':'zh';applyLang();}
@@ -340,16 +409,16 @@ function setAuto(){
   autoTimer=setInterval(()=>{if(cur>=PAGES-1)cur=0;else cur=cur+1;load(cur);},parseInt(v)*1000);
  }
 }
+function cardHTML(it,pos){
+ const c=it.pred>=0.5?'ng':'ok';
+ const truth=it.truth===1?t('trueNG'):'OK';
+ const hit=(it.pred>=0.5?1:0)===it.truth;
+ const conf=it.p>=0.9||it.p<=0.1?t('confH'):(it.p>=0.7||it.p<=0.3?t('confM'):t('confL'));
+ return `<div class="card ${c}" data-pos="${pos}"><span class="single">1x</span><div class="truth ${hit?'hit':'miss'}">${t('truth')}:${truth} ${hit?'✓':'✗'}</div><div class="imgbox"><img src="${it.img}" title="${t('dblHint')}"></div><div class="info"><div class="row1"><span class="verdict ${c}">${it.label}</span><span class="conf">${t('conf')}${conf}</span></div><div class="bar"><div style="width:${it.p*100}%;background:${c==='ng'?'var(--ng)':'var(--ok)'}"></div></div><div class="detail"><span class="pct">P(NG) ${(it.p*100).toFixed(1)}%</span><span>${it.time_ms.toFixed(0)}ms</span></div></div></div>`;
+}
 function render(d){
  window._lastData=d;
- document.getElementById('grid').innerHTML=d.items.map(it=>{
-  const c=it.pred>=0.5?'ng':'ok';
-  const truth=it.truth===1?t('trueNG'):'OK';
-  const hit=(it.pred>=0.5?1:0)===it.truth;
-  const conf=it.p>=0.9||it.p<=0.1?t('confH'):(it.p>=0.7||it.p<=0.3?t('confM'):t('confL'));
-
-  return `<div class="card ${c}"><div class="truth ${hit?'hit':'miss'}">${t('truth')}:${truth} ${hit?'✓':'✗'}</div><div class="imgbox"><img src="${it.img}"></div><div class="info"><div class="row1"><span class="verdict ${c}">${it.label}</span><span class="conf">${t('conf')}${conf}</span></div><div class="bar"><div style="width:${it.p*100}%;background:${c==='ng'?'var(--ng)':'var(--ok)'}"></div></div><div class="detail"><span class="pct">P(NG) ${(it.p*100).toFixed(1)}%</span><span>${it.time_ms.toFixed(0)}ms</span></div></div></div>`;
- }).join('');
+ document.getElementById('grid').innerHTML=d.items.map((it,i)=>cardHTML(it,i)).join('');
  // 本页统计
  const n=d.items.length;
  let ng=0,agree=0;
@@ -358,6 +427,20 @@ function render(d){
  document.getElementById('pgOk').textContent=n-ng;
  document.getElementById('pgAgree').textContent=(agree/n*100).toFixed(0)+'%';
 }
+let _runtime=null;
+function applyRuntime(d){
+ document.getElementById('rtOrt').textContent=d.ort;
+ document.getElementById('rtEp').textContent=d.ep_registered?(d.ep_version+' · '+t('epOk')):t('epMissing');
+ document.getElementById('rtEp').style.color=d.ep_registered?'var(--ok)':'var(--muted)';
+ document.getElementById('rtProv').textContent=(d.providers||[]).join(' → ')||'--';
+ document.getElementById('rtNeuron').textContent=d.neuron?t('neuronYes'):t('neuronNo');
+ document.getElementById('rtNeuron').style.color=d.neuron?'var(--ok)':'var(--warn)';
+ document.getElementById('rtChip').textContent=d.chip||'--';
+ document.getElementById('rtArch').textContent=d.arch||'--';
+ document.getElementById('rtOs').textContent=d.os||'--';
+ document.getElementById('provider').textContent=d.ep==='NeuroPilot'?('NeuroPilot '+d.ep_version):d.ep;
+}
+fetch('/runtime').then(r=>r.json()).then(d=>{_runtime=d;applyRuntime(d);});
 fetch('/modelinfo').then(r=>r.json()).then(d=>{
  document.getElementById('miArch').textContent=d.arch;
  document.getElementById('miParams').textContent=d.params;
@@ -384,6 +467,29 @@ function load(p){
  });
 }
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);});
+// 双击图片：对该张单独重新推理，显示单张真实耗时
+document.getElementById('grid').addEventListener('dblclick',e=>{
+ const img=e.target.closest('.imgbox img');
+ if(!img)return;
+ const card=img.closest('.card');
+ if(card)reInfer(card,parseInt(card.dataset.pos,10));
+});
+function reInfer(card,pos){
+ if(card.classList.contains('busy')||isNaN(pos))return;
+ card.classList.add('busy');
+ const v=card.querySelector('.verdict');
+ const old=v?v.textContent:'';
+ if(v)v.textContent='…';
+ fetch(`/infer_one?page=${cur}&pos=${pos}`).then(r=>r.json()).then(d=>{
+  if(d.error){if(v)v.textContent=old;card.classList.remove('busy');return;}
+  const holder=document.createElement('div');
+  holder.innerHTML=cardHTML(d,pos);
+  const nc=holder.firstElementChild;
+  nc.classList.add('busy','single-shot');
+  card.replaceWith(nc);
+  requestAnimationFrame(()=>{nc.classList.remove('busy');nc.classList.add('flash');});
+ }).catch(()=>{if(v)v.textContent=old;card.classList.remove('busy');});
+}
 function updateSys(){
  fetch('/sysinfo').then(r=>r.json()).then(d=>{
   document.getElementById('cpuVal').textContent=d.cpu_percent+'%';
@@ -409,6 +515,21 @@ def index():
     return render_template_string(HTML, npu=USE_NPU, pages=pages)
 
 
+def build_item(path, truth, prob, ms):
+    """构造前端卡片数据（缩略图 + 判定 + 耗时）。"""
+    try:
+        im = Image.open(path).convert("RGB")
+        im.thumbnail((280, 180))
+        buf = io.BytesIO()
+        im.save(buf, format="JPEG")
+        src = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+    except Exception:
+        src = ""
+    return {"img": src, "p": float(prob), "pred": 1 if prob >= 0.5 else 0,
+            "label": "NG" if prob >= 0.5 else "OK", "truth": truth,
+            "time_ms": ms, "p_ok": float(1 - prob)}
+
+
 @app.route("/page/<int:p>")
 def page_api(p):
     start = p * PAGE_SIZE
@@ -424,18 +545,31 @@ def page_api(p):
         return jsonify(items=[])
     probs, elapsed = predict_batch(images)
     per_ms = elapsed / len(images)
-    items = []
-    for (path, truth), prob in zip(metas, probs[:, 1]):
-        try:
-            im = Image.open(path).convert("RGB"); im.thumbnail((280, 180))
-            buf = io.BytesIO(); im.save(buf, format="JPEG")
-            src = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
-        except Exception:
-            src = ""
-        items.append({"img": src, "p": float(prob), "pred": 1 if prob >= 0.5 else 0,
-                      "label": "NG" if prob >= 0.5 else "OK", "truth": truth,
-                      "time_ms": per_ms, "p_ok": float(1 - prob)})
-    return jsonify(items=items)
+    return jsonify(items=[build_item(path, truth, prob, per_ms)
+                          for (path, truth), prob in zip(metas, probs[:, 1])])
+
+
+@app.route("/infer_one")
+def infer_one_api():
+    """单张重新推理：双击卡片时调用，返回该图的独立判定与单张耗时。"""
+    try:
+        pg = int(request.args.get("page", 0))
+        pos = int(request.args.get("pos", 0))
+    except (TypeError, ValueError):
+        return jsonify(error="bad params"), 400
+    idx = pg * PAGE_SIZE + pos
+    if not (0 <= idx < len(GALLERY)):
+        return jsonify(error="out of range"), 404
+    path, truth, _cat = GALLERY[idx]
+    try:
+        im = Image.open(path).convert("RGB")
+    except Exception as e:
+        return jsonify(error=f"read failed: {e}"), 500
+    probs, elapsed = predict_batch([im])
+    item = build_item(path, truth, float(probs[0, 1]), elapsed)
+    item["pos"] = pos
+    item["file"] = Path(path).name
+    return jsonify(item)
 
 
 @app.route("/logo")
@@ -454,6 +588,12 @@ def logo_api():
 @app.route("/sysinfo")
 def sysinfo_api():
     return jsonify(get_system_info())
+
+
+@app.route("/runtime")
+def runtime_api():
+    """运行时环境：ONNX Runtime 与 NeuroPilot EP 的版本/生效状态、SoC 与系统信息。"""
+    return jsonify(RUNTIME)
 
 
 MODEL_INFO = {}

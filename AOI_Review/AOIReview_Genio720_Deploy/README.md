@@ -100,6 +100,39 @@ python3 app.py --port 8080 --ep neuropilot
 actually uses, and the output shape of a single batch. If registration fails it prints the reason
 and exits non-zero.
 
+## What the Demo Reports On-Device
+
+The right-hand panel of the demo surfaces the deployment state, so a board can be validated from a
+browser without a shell. Source: `GET /runtime`.
+
+| Field | Where it comes from |
+| --- | --- |
+| ONNX Runtime | `onnxruntime.__version__` |
+| NeuroPilot EP | registered / not registered, plus the version label |
+| Providers | `InferenceSession.get_providers()` — the providers actually in use |
+| Neuron Runtime | probes `libneuron*.so` via `ctypes.CDLL` |
+| SoC | `/proc/device-tree/model`, falling back to `/proc/cpuinfo` |
+| Arch / OS | `platform.machine()`, `platform.system()` + `platform.release()` |
+
+On a correctly provisioned board the panel reads `NeuroPilot v0.4.0 · registered`,
+`['NeuroPilot', 'CPUExecutionProvider']`, `Neuron Runtime: installed`, and the SoC string from the
+device tree. If the EP fell back to CPU, the EP row shows `not registered` in muted grey and the
+Providers row shows only `CPUExecutionProvider`.
+
+The EP version label defaults to `v0.4.0` and can be overridden without touching code:
+
+```bash
+AOI_EP_VERSION=v0.3.1 python3 app.py --port 8080 --ep neuropilot
+```
+
+### Single-image re-inference
+
+Double-clicking a gallery image calls `GET /infer_one?page=<p>&pos=<i>`, which re-reads that one
+crop from disk and runs a separate inference. The refreshed card is marked `1x` and shows the
+single-image latency, which is typically 2–3× the per-image cost of the batch of 9 — the fixed
+forward-pass overhead is no longer amortised. Useful when a viewer asks whether a specific verdict
+is stable.
+
 ## Running as a Service
 
 ```ini

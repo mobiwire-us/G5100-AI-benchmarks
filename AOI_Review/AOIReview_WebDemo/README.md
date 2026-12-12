@@ -104,7 +104,11 @@ File naming follows the source AOI machine:
 ## UI Features
 
 - 9-up gallery grid with per-image verdict and confidence
+- **Double-click an image to re-infer it on its own** — the card is refreshed, marked `1x`, and shows
+  the single-image latency (typically 2–3× the per-image cost of a batch of 9)
 - Page-level statistics: NG / OK counts, agreement rate, defect type
+- Runtime panel: ONNX Runtime version, EP registration state and version, the provider list actually
+  in use, Neuron runtime presence, SoC, architecture and OS
 - Live platform panel: CPU usage and frequency, chip temperature, memory, uptime, inference count
 - Keyboard navigation: `←` / `→` to flip pages
 - Auto-play with configurable interval
