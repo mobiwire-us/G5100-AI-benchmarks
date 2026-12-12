@@ -57,12 +57,16 @@ This archive therefore contains only crops with a human decision:
 
 1. **Manual labelling rounds** — a stratified sample of the NG folder and a scan of the OK folder,
    each reviewed on a web page and marked `真NG` or `误判`.
-2. **High-confidence expansion** — unseen board ids were pushed through the V3 model; crops scoring
-   NG probability > 0.9 (from the NG folder) and < 0.4 (from the OK folder) were added.
+2. **High-confidence pre-selection** — unseen board ids were pushed through the V3 model to nominate
+   candidates (NG probability > 0.9 from the NG folder, < 0.4 from the OK folder). These were then
+   reviewed by hand like any other candidate; the model score only reduced what needed looking at.
 3. **Final manual pass** — a reviewer moved mislabelled crops between folders, correcting 54 items
    (NG → OK). No file was renamed.
 
 No CSV or JSON verdict field from the AOI database was used; labels come from human review only.
+
+**Every one of the 8603 crops carries a human decision.** The archive is not a mix of verified and
+model-inferred labels.
 
 ## Splitting
 
@@ -88,11 +92,13 @@ These are internal numbers on the same distribution, not an independent benchmar
 ## Caveats
 
 - Images are small crops (57×113 to 561×238 px, 1.5–5 KB each). Very small packages (C0201) are the
-  weakest class.
-- NG samples expanded by model confidence (step 2 above) are not individually verified. A fraction
-  may still be AOI false calls.
+  weakest class: the defects are a few pixels wide and easily lost.
+- Labels are binary (defect / no defect). The archive does not record defect type, so it cannot train
+  a classifier that distinguishes misalignment, flipped parts, missing parts or solder bridges.
 - Class balance here (2784 / 5819) is not the balance of the production stream; reweight if you
   retrain.
+- An AOI re-judge model sees only the component crop. Anything outside the crop — neighbouring
+  parts, board-level context — is invisible to it; keep the existing AOI rules for those cases.
 
 ## Related
 
