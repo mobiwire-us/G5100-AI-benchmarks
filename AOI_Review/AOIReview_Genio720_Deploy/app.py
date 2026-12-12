@@ -22,6 +22,7 @@ SESSION = None
 USE_NPU = False
 GALLERY = []
 PAGE_SIZE = 9
+THRESHOLD = 0.2  # 判定阈值：NG 概率 >= 该值即判 NG（生产环境优先降低漏检）
 STATS = {"total_inferences": 0, "total_time_ms": 0.0, "start_time": time.time()}
 
 EP_VERSION = os.environ.get("AOI_EP_VERSION", "v0.4.0")
@@ -330,6 +331,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
 <h3 data-i18n="aiEngine">AI 推理引擎</h3>
 <div class="metric"><span data-i18n="provider">Execution Provider</span><span class="val" id="provider" style="color:var(--accent)">{{ 'NeuroPilot NPU' if npu else 'ONNX Runtime CPU' }}</span></div>
 <div class="metric"><span data-i18n="infMode">推理模式</span><span class="val">Real-time Batch×9</span></div>
+<div class="metric"><span data-i18n="threshold">判定阈值</span><span class="val" style="color:var(--warn)">{{ '%.2f'|format(thr) }}</span></div>
 <div class="metric"><span data-i18n="totalInf">累计推理</span><span class="val" id="totalInf">0</span></div>
 <div class="metric"><span data-i18n="avgMs">平均耗时/张</span><span class="val" id="avgMs">-- ms</span></div>
 <div class="metric"><span data-i18n="model">模型</span><span class="val" style="font-size:10px">ResNet18 · ONNX</span></div>
@@ -376,7 +378,7 @@ const PAGES={{pages}};let cur=0;let lang='en';
 const I18N={
  zh:{title:'SMT AOI 复判系统',running:'系统运行中',prev:'上一页',next:'下一页',hint:'← → 键翻页 · 每次翻页实时模型推理 · 双击图片重新推理',dblHint:'双击重新推理',
   platform:'平台状态 · Genio 720',cpuUse:'CPU 占用',cpuFreq:'CPU 频率',temp:'芯片温度',memUse:'内存占用',
-  aiEngine:'AI 推理引擎',provider:'Execution Provider',infMode:'推理模式',totalInf:'累计推理',avgMs:'平均耗时/张',
+  aiEngine:'AI 推理引擎',provider:'Execution Provider',infMode:'推理模式',threshold:'判定阈值',totalInf:'累计推理',avgMs:'平均耗时/张',
   model:'模型',coreFreq:'CPU 核心频率 (MHz)',collecting:'采集中…',page:'第 {p} / {n} 页',inferring:' · 推理中',
   truth:'真值',conf:'置信',confH:'高',confM:'中',confL:'低',trueNG:'真NG',
   runtimeEnv:'运行时环境 · On-Device',ortVer:'ONNX Runtime',epVer:'NeuroPilot EP',provList:'Providers',neuronRt:'Neuron Runtime',soc:'SoC',archInfo:'架构',osVer:'系统',epOk:'已注册',epMissing:'未注册',neuronYes:'已安装',neuronNo:'未检测到',modelInfo:'模型内部信息',architecture:'网络结构',params:'参数量',layers:'层数',inputShape:'输入',outputShape:'输出',
@@ -384,7 +386,7 @@ const I18N={
   basis:'依据',autoPlay:'自动翻页',interval:'间隔',none:'不自动',footModel:'模型 V3 · ResNet18 · ONNX Runtime',defects:{缺件:'缺件',翻件:'翻件',偏位:'偏位',少锡:'少锡',短路:'散锡/短路',散锡:'散锡',读取失败:'读取失败',无非空区域:'无可识别区域',目标过小:'目标过小',未检出明显缺陷特征:'未检出明显缺陷'}},
  en:{title:'SMT AOI Review System',running:'System Online',prev:'Prev',next:'Next',hint:'← → arrow keys · Real-time inference per page · double-click to re-infer',dblHint:'Double-click to re-infer',
   platform:'Platform Status · Genio 720',cpuUse:'CPU Usage',cpuFreq:'CPU Freq',temp:'Chip Temp',memUse:'Memory',
-  aiEngine:'AI Inference Engine',provider:'Execution Provider',infMode:'Inference Mode',totalInf:'Total Inferences',avgMs:'Avg ms/img',
+  aiEngine:'AI Inference Engine',provider:'Execution Provider',infMode:'Inference Mode',threshold:'Threshold',totalInf:'Total Inferences',avgMs:'Avg ms/img',
   model:'Model',coreFreq:'CPU Core Frequency (MHz)',collecting:'Collecting…',page:'Page {p} / {n}',inferring:' · Inferring',
   truth:'GT',conf:'Conf',confH:'High',confM:'Med',confL:'Low',trueNG:'True NG',
   runtimeEnv:'Runtime · On-Device',ortVer:'ONNX Runtime',epVer:'NeuroPilot EP',provList:'Providers',neuronRt:'Neuron Runtime',soc:'SoC',archInfo:'Arch',osVer:'OS',epOk:'registered',epMissing:'not registered',neuronYes:'installed',neuronNo:'not found',modelInfo:'Model Internals',architecture:'Architecture',params:'Parameters',layers:'Layers',inputShape:'Input',outputShape:'Output',
@@ -419,9 +421,9 @@ function setAuto(){
  }
 }
 function cardHTML(it,pos){
- const c=it.pred>=0.5?'ng':'ok';
+ const c=it.pred===1?'ng':'ok';
  const truth=it.truth===1?t('trueNG'):'OK';
- const hit=(it.pred>=0.5?1:0)===it.truth;
+ const hit=it.pred===it.truth;
  const conf=it.p>=0.9||it.p<=0.1?t('confH'):(it.p>=0.7||it.p<=0.3?t('confM'):t('confL'));
  return `<div class="card ${c}" data-pos="${pos}"><span class="single">1x</span><div class="truth ${hit?'hit':'miss'}">${t('truth')}:${truth} ${hit?'✓':'✗'}</div><div class="imgbox"><img src="${it.img}" title="${t('dblHint')}"></div><div class="info"><div class="row1"><span class="verdict ${c}">${it.label}</span><span class="conf">${t('conf')}${conf}</span></div><div class="bar"><div style="width:${it.p*100}%;background:${c==='ng'?'var(--ng)':'var(--ok)'}"></div></div><div class="detail"><span class="pct">P(NG) ${(it.p*100).toFixed(1)}%</span><span>${it.time_ms.toFixed(0)}ms</span></div></div></div>`;
 }
@@ -431,7 +433,7 @@ function render(d){
  // 本页统计
  const n=d.items.length;
  let ng=0,agree=0;
- d.items.forEach(it=>{if(it.truth===1)ng++;if((it.pred>=0.5?1:0)===it.truth)agree++;});
+ d.items.forEach(it=>{if(it.truth===1)ng++;if(it.pred===it.truth)agree++;});
  document.getElementById('pgNg').textContent=ng;
  document.getElementById('pgOk').textContent=n-ng;
  document.getElementById('pgAgree').textContent=(agree/n*100).toFixed(0)+'%';
@@ -523,7 +525,7 @@ setInterval(()=>{const d=new Date();document.getElementById('footTime').textCont
 @app.route("/")
 def index():
     pages = (len(GALLERY) + PAGE_SIZE - 1) // PAGE_SIZE
-    return render_template_string(HTML, npu=USE_NPU, pages=pages)
+    return render_template_string(HTML, npu=USE_NPU, pages=pages, thr=THRESHOLD)
 
 
 def build_item(path, truth, prob, ms):
@@ -536,8 +538,10 @@ def build_item(path, truth, prob, ms):
         src = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
     except Exception:
         src = ""
-    return {"img": src, "p": float(prob), "pred": 1 if prob >= 0.5 else 0,
-            "label": "NG" if prob >= 0.5 else "OK", "truth": truth,
+    ng = prob >= THRESHOLD
+    return {"img": src, "p": float(prob), "pred": 1 if ng else 0,
+            "label": "NG" if ng else "OK", "truth": truth,
+            "thr": THRESHOLD,
             "time_ms": ms, "p_ok": float(1 - prob)}
 
 
@@ -653,16 +657,21 @@ def modelinfo_api():
 
 
 def main():
+    global THRESHOLD
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="aoi_review_resnet18_mobiwire_v4.onnx")
+    ap.add_argument("--threshold", type=float, default=THRESHOLD,
+                    help="NG 概率判定阈值，越低漏检越少、误报越多")
     ap.add_argument("--ep", choices=["cpu", "neuropilot"], default="cpu")
     ap.add_argument("--port", type=int, default=8080)
     ap.add_argument("--host", default="0.0.0.0")
     ap.add_argument("--gallery", default="gallery.csv")
     args = ap.parse_args()
+    THRESHOLD = args.threshold
     init_session(args.model, args.ep)
     build_model_info(args.model)
     load_gallery(args.gallery)
+    print(f"[app] threshold={THRESHOLD} (NG 概率 >= {THRESHOLD} 判为 NG)")
     print(f"[app] http://0.0.0.0:{args.port}")
     app.run(host=args.host, port=args.port, debug=False)
 

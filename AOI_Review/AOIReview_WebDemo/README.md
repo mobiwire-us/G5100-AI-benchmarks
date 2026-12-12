@@ -86,6 +86,7 @@ File naming follows the source AOI machine:
 | Option | Default | Description |
 | --- | --- | --- |
 | `--model` | `aoi_review_resnet18_mobiwire_v4.onnx` | Path to the ONNX model |
+| `--threshold` | `0.2` | NG probability cutoff; lower means fewer missed defects and more false calls |
 | `--ep` | `cpu` | Execution provider: `cpu` or `neuropilot` |
 | `--host` | `0.0.0.0` | Bind address |
 | `--port` | `8080` | HTTP port |
@@ -106,6 +107,7 @@ File naming follows the source AOI machine:
 - **Double-click an image to re-infer it on its own** — the card is refreshed, marked `1x`, and shows
   the single-image latency (typically 2–3× the per-image cost of a batch of 9)
 - Page-level statistics: NG / OK counts, agreement rate, defect type
+- Decision threshold is configurable (`--threshold`, default `0.2`) and shown in the AI panel
 - Runtime panel: ONNX Runtime version, EP registration state and version, the provider list actually
   in use, Neuron runtime presence, SoC, architecture and OS
 - Live platform panel: CPU usage and frequency, chip temperature, memory, uptime, inference count

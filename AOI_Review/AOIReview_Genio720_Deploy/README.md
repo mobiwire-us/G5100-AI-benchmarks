@@ -132,6 +132,9 @@ The EP version label defaults to `v0.4.0` and can be overridden without touching
 
 ```bash
 AOI_EP_VERSION=v0.3.1 python3 app.py --port 8080 --ep neuropilot
+
+# decision threshold: default 0.2 favours recall over precision
+python3 app.py --port 8080 --ep neuropilot --threshold 0.2
 ```
 
 ### Single-image re-inference
