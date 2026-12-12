@@ -7,6 +7,7 @@ import base64
 import io
 import os
 import platform
+import re
 import time
 from pathlib import Path
 
@@ -237,7 +238,13 @@ html[data-theme="mobi"] .card .verdict{text-shadow:none}
 .langBtn:hover{border-color:var(--accent)}
 .main{display:flex;gap:12px;flex:1;min-height:0;margin-top:8px}
 .left{flex:1;display:flex;flex-direction:column;min-width:0}
-.right{width:270px;display:flex;flex-direction:column;gap:8px;flex-shrink:0;overflow-y:auto}
+.right{width:270px;display:flex;flex-direction:column;gap:8px;flex-shrink:0;overflow:hidden;min-height:0}
+.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px;flex-shrink:0}
+.tab{flex:1;background:transparent;border:0;color:var(--muted);font-size:11px;font-weight:600;padding:5px 0;border-radius:4px;cursor:pointer;font-family:inherit;transition:color .12s,background .12s}
+.tab:hover{color:var(--fg)}
+.tab.active{background:var(--panel2);color:var(--accent)}
+.tabpane{display:none;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;flex:1;padding-right:2px}
+.tabpane.active{display:flex}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:14px;padding:18px;flex:1;min-height:0;transition:opacity .12s}
 .grid.fading{opacity:.3}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px;display:flex;flex-direction:column;min-height:0;animation:fadeIn .2s ease;position:relative;overflow:hidden}
@@ -317,6 +324,14 @@ button:disabled{opacity:.35;cursor:not-allowed}
 <div class="hint" data-i18n="hint">← → arrow keys · Real-time inference per page</div>
 </div>
 <div class="right">
+<div class="tabs">
+<button class="tab active" data-pane="plat" onclick="switchTab('plat')" data-i18n="tabPlat">平台</button>
+<button class="tab" data-pane="eng" onclick="switchTab('eng')" data-i18n="tabEng">引擎</button>
+<button class="tab" data-pane="model" onclick="switchTab('model')" data-i18n="tabModel">模型</button>
+<button class="tab" data-pane="stat" onclick="switchTab('stat')" data-i18n="tabStat">统计</button>
+</div>
+
+<div class="tabpane active" id="pane-plat">
 <div class="panel">
 <h3 data-i18n="platform">平台状态 · Genio 720</h3>
 <div class="grid2">
@@ -328,23 +343,45 @@ button:disabled{opacity:.35;cursor:not-allowed}
 <div class="meter"><div id="cpuBar" style="background:var(--accent);width:0"></div></div>
 </div>
 <div class="panel">
+<h3 data-i18n="coreFreq">CPU 核心频率 (MHz)</h3>
+<div id="coreFreqs" style="font-size:10px;color:var(--muted);line-height:1.6" data-i18n="collecting">采集中…</div>
+</div>
+<div class="panel">
+<h3 data-i18n="runtimeEnv">运行时环境 · On-Device</h3>
+<div class="metric"><span data-i18n="soc">SoC</span><span class="val" id="rtChip" style="font-size:9px">--</span></div>
+<div class="metric"><span data-i18n="archInfo">架构</span><span class="val" id="rtArch">--</span></div>
+<div class="metric"><span data-i18n="osVer">系统</span><span class="val" id="rtOs" style="font-size:9px">--</span></div>
+</div>
+</div>
+
+<div class="tabpane" id="pane-eng">
+<div class="panel">
 <h3 data-i18n="aiEngine">AI 推理引擎</h3>
 <div class="metric"><span data-i18n="provider">Execution Provider</span><span class="val" id="provider" style="color:var(--accent)">{{ 'NeuroPilot NPU' if npu else 'ONNX Runtime CPU' }}</span></div>
 <div class="metric"><span data-i18n="infMode">推理模式</span><span class="val">Real-time Batch×9</span></div>
 <div class="metric"><span data-i18n="threshold">判定阈值</span><span class="val" style="color:var(--warn)">{{ '%.2f'|format(thr) }}</span></div>
 <div class="metric"><span data-i18n="totalInf">累计推理</span><span class="val" id="totalInf">0</span></div>
 <div class="metric"><span data-i18n="avgMs">平均耗时/张</span><span class="val" id="avgMs">-- ms</span></div>
-<div class="metric"><span data-i18n="model">模型</span><span class="val" style="font-size:10px">ResNet18 · ONNX</span></div>
 </div>
 <div class="panel">
-<h3 data-i18n="runtimeEnv">运行时环境 · On-Device</h3>
+<h3 data-i18n="runtimeEngine">运行时 · Engine</h3>
 <div class="metric"><span data-i18n="ortVer">ONNX Runtime</span><span class="val" id="rtOrt">--</span></div>
 <div class="metric"><span data-i18n="epVer">NeuroPilot EP</span><span class="val" id="rtEp">--</span></div>
 <div class="metric"><span data-i18n="provList">Providers</span><span class="val" id="rtProv" style="font-size:9px">--</span></div>
 <div class="metric"><span data-i18n="neuronRt">Neuron Runtime</span><span class="val" id="rtNeuron">--</span></div>
-<div class="metric"><span data-i18n="soc">SoC</span><span class="val" id="rtChip" style="font-size:9px">--</span></div>
-<div class="metric"><span data-i18n="archInfo">架构</span><span class="val" id="rtArch">--</span></div>
-<div class="metric"><span data-i18n="osVer">系统</span><span class="val" id="rtOs" style="font-size:9px">--</span></div>
+</div>
+</div>
+
+<div class="tabpane" id="pane-model">
+<div class="panel">
+<h3 data-i18n="modelVersionBlock">模型版本 · 训练指标</h3>
+<div class="metric"><span data-i18n="modelVersion">版本</span><span class="val" style="color:var(--accent);font-size:13px" id="miVer">--</span></div>
+<div class="metric"><span data-i18n="trainedAt">训练日期</span><span class="val" id="miTrained">--</span></div>
+<div class="metric"><span data-i18n="trainSamples">训练样本</span><span class="val" id="miSamples">--</span></div>
+<div class="metric"><span data-i18n="valAuc">验证 AUC</span><span class="val" style="color:var(--ok);font-weight:700" id="miAuc">--</span></div>
+<div class="metric"><span data-i18n="defaultThr">默认阈值</span><span class="val" id="miDefThr">--</span></div>
+<div class="metric"><span data-i18n="framework">训练框架</span><span class="val" id="miFramework" style="font-size:9px">--</span></div>
+<div class="metric"><span data-i18n="datasetName">数据集</span><span class="val" id="miDataset" style="font-size:9px">--</span></div>
 </div>
 <div class="panel">
 <h3 data-i18n="modelInfo">模型内部信息</h3>
@@ -357,6 +394,9 @@ button:disabled{opacity:.35;cursor:not-allowed}
 <div class="metric"><span data-i18n="opset">ONNX Opset</span><span class="val" id="miOpset">--</span></div>
 <div class="metric"><span data-i18n="inferCount">本次推理节点数</span><span class="val" id="miNodes">--</span></div>
 </div>
+</div>
+
+<div class="tabpane" id="pane-stat">
 <div class="panel">
 <h3 data-i18n="clsStat">分类统计（本页）</h3>
 <div class="metric"><span data-i18n="pageNG">本页真NG</span><span class="val" style="color:var(--ng)" id="pgNg">--</span></div>
@@ -364,8 +404,10 @@ button:disabled{opacity:.35;cursor:not-allowed}
 <div class="metric"><span data-i18n="agree">预测一致率</span><span class="val" id="pgAgree">--</span></div>
 </div>
 <div class="panel">
-<h3 data-i18n="coreFreq">CPU 核心频率 (MHz)</h3>
-<div id="coreFreqs" style="font-size:10px;color:var(--muted);line-height:1.6" data-i18n="collecting">采集中…</div>
+<h3 data-i18n="galleryInfo">图库</h3>
+<div class="metric"><span data-i18n="galleryTotal">样例总数</span><span class="val" id="galTotal">{{ gal }}</span></div>
+<div class="metric"><span data-i18n="pageSize">每页</span><span class="val">9</span></div>
+</div>
 </div>
 </div>
 </div>
@@ -381,7 +423,7 @@ const I18N={
   aiEngine:'AI 推理引擎',provider:'Execution Provider',infMode:'推理模式',threshold:'判定阈值',totalInf:'累计推理',avgMs:'平均耗时/张',
   model:'模型',coreFreq:'CPU 核心频率 (MHz)',collecting:'采集中…',page:'第 {p} / {n} 页',inferring:' · 推理中',
   truth:'真值',conf:'置信',confH:'高',confM:'中',confL:'低',trueNG:'真NG',
-  runtimeEnv:'运行时环境 · On-Device',ortVer:'ONNX Runtime',epVer:'NeuroPilot EP',provList:'Providers',neuronRt:'Neuron Runtime',soc:'SoC',archInfo:'架构',osVer:'系统',epOk:'已注册',epMissing:'未注册',neuronYes:'已安装',neuronNo:'未检测到',modelInfo:'模型内部信息',architecture:'网络结构',params:'参数量',layers:'层数',inputShape:'输入',outputShape:'输出',
+  tabPlat:'平台',tabEng:'引擎',tabModel:'模型',tabStat:'统计',runtimeEngine:'运行时 · Engine',modelVersionBlock:'模型版本 · 训练指标',modelVersion:'版本',trainedAt:'训练日期',trainSamples:'训练样本',valAuc:'验证 AUC',defaultThr:'默认阈值',framework:'训练框架',datasetName:'数据集',galleryInfo:'图库',galleryTotal:'样例总数',pageSize:'每页',runtimeEnv:'运行时环境 · On-Device',ortVer:'ONNX Runtime',epVer:'NeuroPilot EP',provList:'Providers',neuronRt:'Neuron Runtime',soc:'SoC',archInfo:'架构',osVer:'系统',epOk:'已注册',epMissing:'未注册',neuronYes:'已安装',neuronNo:'未检测到',modelInfo:'模型内部信息',architecture:'网络结构',params:'参数量',layers:'层数',inputShape:'输入',outputShape:'输出',
   modelSize:'模型大小',opset:'ONNX Opset',inferCount:'推理节点数',clsStat:'分类统计（本页）',pageNG:'本页真NG',pageOK:'本页真OK',agree:'预测一致率',
   basis:'依据',autoPlay:'自动翻页',interval:'间隔',none:'不自动',footModel:'模型 V3 · ResNet18 · ONNX Runtime',defects:{缺件:'缺件',翻件:'翻件',偏位:'偏位',少锡:'少锡',短路:'散锡/短路',散锡:'散锡',读取失败:'读取失败',无非空区域:'无可识别区域',目标过小:'目标过小',未检出明显缺陷特征:'未检出明显缺陷'}},
  en:{title:'SMT AOI Review System',running:'System Online',prev:'Prev',next:'Next',hint:'← → arrow keys · Real-time inference per page · double-click to re-infer',dblHint:'Double-click to re-infer',
@@ -389,7 +431,7 @@ const I18N={
   aiEngine:'AI Inference Engine',provider:'Execution Provider',infMode:'Inference Mode',threshold:'Threshold',totalInf:'Total Inferences',avgMs:'Avg ms/img',
   model:'Model',coreFreq:'CPU Core Frequency (MHz)',collecting:'Collecting…',page:'Page {p} / {n}',inferring:' · Inferring',
   truth:'GT',conf:'Conf',confH:'High',confM:'Med',confL:'Low',trueNG:'True NG',
-  runtimeEnv:'Runtime · On-Device',ortVer:'ONNX Runtime',epVer:'NeuroPilot EP',provList:'Providers',neuronRt:'Neuron Runtime',soc:'SoC',archInfo:'Arch',osVer:'OS',epOk:'registered',epMissing:'not registered',neuronYes:'installed',neuronNo:'not found',modelInfo:'Model Internals',architecture:'Architecture',params:'Parameters',layers:'Layers',inputShape:'Input',outputShape:'Output',
+  tabPlat:'Platform',tabEng:'Engine',tabModel:'Model',tabStat:'Stats',runtimeEngine:'Runtime · Engine',modelVersionBlock:'Model Version · Training',modelVersion:'Version',trainedAt:'Trained',trainSamples:'Train Samples',valAuc:'Val AUC',defaultThr:'Default Thresh',framework:'Framework',datasetName:'Dataset',galleryInfo:'Gallery',galleryTotal:'Total Samples',pageSize:'Per Page',runtimeEnv:'Runtime · On-Device',ortVer:'ONNX Runtime',epVer:'NeuroPilot EP',provList:'Providers',neuronRt:'Neuron Runtime',soc:'SoC',archInfo:'Arch',osVer:'OS',epOk:'registered',epMissing:'not registered',neuronYes:'installed',neuronNo:'not found',modelInfo:'Model Internals',architecture:'Architecture',params:'Parameters',layers:'Layers',inputShape:'Input',outputShape:'Output',
   modelSize:'Model Size',opset:'ONNX Opset',inferCount:'Graph Nodes',clsStat:'Page Statistics',pageNG:'True NG',pageOK:'True OK',agree:'Agreement',
   basis:'Basis',autoPlay:'Auto-play',interval:'Interval',none:'Off',footModel:'Model V3 · ResNet18 · ONNX Runtime',defects:{缺件:'Missing',翻件:'Flipped',偏位:'Misaligned',少锡:'Insufficient Solder',短路:'Bridge',散锡:'Solder Spatter',读取失败:'Read Error',无非空区域:'No Region',目标过小:'Too Small',未检出明显缺陷特征:'No Obvious Defect'}}
 };
@@ -411,6 +453,11 @@ function applyTheme(){
  localStorage.setItem('aoi_theme',theme);
 }
 function toggleTheme(){theme=theme==='dark'?'mobi':'dark';applyTheme();}
+// 右侧面板分页
+function switchTab(name){
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.pane===name));
+ document.querySelectorAll('.tabpane').forEach(el=>el.classList.toggle('active',el.id==='pane-'+name));
+}
 // 自动翻页
 let autoTimer=null;
 function setAuto(){
@@ -461,6 +508,13 @@ fetch('/modelinfo').then(r=>r.json()).then(d=>{
  document.getElementById('miSize').textContent=d.size;
  document.getElementById('miOpset').textContent=d.opset;
  document.getElementById('miNodes').textContent=d.nodes;
+ document.getElementById('miVer').textContent=d.version;
+ document.getElementById('miTrained').textContent=d.trained;
+ document.getElementById('miSamples').textContent=d.train_samples;
+ document.getElementById('miAuc').textContent=d.val_auc;
+ document.getElementById('miDefThr').textContent=d.default_thr;
+ document.getElementById('miFramework').textContent=d.framework;
+ document.getElementById('miDataset').textContent=d.dataset;
 });
 function updatePageLabel(p,inferring){
  document.getElementById('page').textContent=t('page').replace('{p}',p+1).replace('{n}',PAGES)+(inferring?t('inferring'):'');
@@ -525,7 +579,7 @@ setInterval(()=>{const d=new Date();document.getElementById('footTime').textCont
 @app.route("/")
 def index():
     pages = (len(GALLERY) + PAGE_SIZE - 1) // PAGE_SIZE
-    return render_template_string(HTML, npu=USE_NPU, pages=pages, thr=THRESHOLD)
+    return render_template_string(HTML, npu=USE_NPU, pages=pages, thr=THRESHOLD, gal=len(GALLERY))
 
 
 def build_item(path, truth, prob, ms):
@@ -618,7 +672,9 @@ def build_model_info(model_path):
     """解析 ONNX 模型结构信息。"""
     global MODEL_INFO
     info = {"arch": "ResNet18", "params": "--", "layers": "--", "input": "1×3×224×224",
-            "output": "1×2 (OK/NG)", "size": "--", "opset": "--", "nodes": "--"}
+            "output": "1×2 (OK/NG)", "size": "--", "opset": "--", "nodes": "--",
+            "version": "--", "trained": "--", "train_samples": "--", "val_auc": "--",
+            "framework": "--", "dataset": "--", "company": "--", "default_thr": "--"}
     try:
         import onnx
         m = onnx.load(str(model_path), load_external_data=False)
@@ -640,11 +696,19 @@ def build_model_info(model_path):
         if data.exists():
             size += data.stat().st_size
         info["size"] = f"{size/1024/1024:.1f} MB"
-        # 输入输出
-        ins = [i.name for i in m.graph.input]
-        outs = [o.name for o in m.graph.output]
         info["input"] = "1×3×224×224"
         info["output"] = "1×2 (OK/NG)"
+        # 版本号：优先取 metadata，其次从文件名解析 _v<digits>
+        meta = {kv.key: kv.value for kv in m.metadata_props}
+        ver = meta.get("version") or re.search(r"_(v\d+)\.onnx$", p.name)
+        info["version"] = meta.get("version") or (ver.group(1) if hasattr(ver, "group") else "--")
+        info["trained"] = meta.get("trained", "--")
+        info["train_samples"] = meta.get("train_samples", "--")
+        info["val_auc"] = meta.get("val_auc", "--")
+        info["framework"] = meta.get("framework", "--")
+        info["dataset"] = meta.get("dataset", "--")
+        info["company"] = meta.get("company", "--")
+        info["default_thr"] = meta.get("default_threshold", "--")
     except Exception as e:
         print(f"[modelinfo] {e}")
     MODEL_INFO = info
