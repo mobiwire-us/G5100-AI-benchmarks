@@ -4,10 +4,13 @@
 """
 import argparse
 import base64
+import csv
 import io
 import os
 import platform
 import re
+import shutil
+import tempfile
 import time
 from pathlib import Path
 
@@ -21,7 +24,9 @@ import onnxruntime as ort
 app = Flask(__name__)
 SESSION = None
 USE_NPU = False
-GALLERY = []
+GALLERIES = {}       # 图库集合：{"default": [...], "unseen": [...]}
+ACTIVE = "default"   # 当前生效的图库名
+GALLERY = []         # 指向当前图库的列表
 PAGE_SIZE = 9
 THRESHOLD = 0.2  # 判定阈值：NG 概率 >= 该值即判 NG（生产环境优先降低漏检）
 STATS = {"total_inferences": 0, "total_time_ms": 0.0, "start_time": time.time()}
@@ -121,7 +126,7 @@ def predict_batch(images):
 
 
 def load_gallery(csv_path):
-    global GALLERY
+    global GALLERY, GALLERIES, ACTIVE
     df = pd_read_csv(csv_path)
     base = Path(__file__).resolve().parent
     items = []
@@ -132,7 +137,27 @@ def load_gallery(csv_path):
         if p.exists():
             items.append((str(p), int(r.is_true_ng), str(r.get("category", ""))))
     GALLERY = items
-    print(f"[app] gallery {len(GALLERY)} 张")
+    GALLERIES[ACTIVE] = items
+    print(f"[app] gallery[{ACTIVE}] {len(GALLERY)} 张")
+
+
+def load_unseen(csv_path):
+    """载入未标注图集（truth=-1，不参与一致率统计）。"""
+    p = Path(csv_path)
+    if not p.exists():
+        print(f"[app] 未找到 {p}，跳过未标注图集")
+        return
+    base = Path(__file__).resolve().parent
+    items = []
+    with open(p, encoding="utf-8-sig") as f:
+        for r in csv.DictReader(f):
+            q = Path(r["image_path"])
+            if not q.is_absolute():
+                q = base / q
+            if q.exists():
+                items.append((str(q), int(r.get("is_true_ng", -1)), "unseen"))
+    GALLERIES["unseen"] = items
+    print(f"[app] gallery[unseen] {len(items)} 张")
 
 
 def pd_read_csv(path):
@@ -251,6 +276,7 @@ html[data-theme="mobi"] .card .verdict{text-shadow:none}
 .card.ok{border-color:var(--ok-border);box-shadow:inset 0 0 38px rgba(78,135,96,.14),inset 0 0 8px rgba(78,135,96,.22)}
 @keyframes fadeIn{from{opacity:.5}to{opacity:1}}
 .card .imgbox{flex:1;min-height:0;background:#000;border-radius:3px;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative}
+.truth.unknown{background:var(--panel2);color:var(--muted)}
 .card.ng .imgbox::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 42px rgba(163,95,90,.22);pointer-events:none}
 .card.ok .imgbox::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 42px rgba(78,135,96,.18);pointer-events:none}
 .card img{width:100%;height:100%;object-fit:contain}
@@ -313,6 +339,11 @@ button:disabled{opacity:.35;cursor:not-allowed}
 <button id="prev" onclick="go(-1)">◀ <span data-i18n="prev">Prev</span></button>
 <span class="page" id="page">Page 1 / {{ pages }}</span>
 <button id="next" onclick="go(1)"><span data-i18n="next">Next</span> ▶</button>
+<span class="autobox"><span data-i18n="gallerySet">图集</span>
+<select id="galSel" onchange="switchGallery(this.value)">
+<option value="default" data-i18n="galDefault">人工确认 723</option>
+<option value="unseen" data-i18n="galUnseen">未标注 1000</option>
+</select></span>
 <span class="autobox"><span data-i18n="autoPlay">Auto-play</span>
 <select id="autoSel" onchange="setAuto()">
 <option value="0" selected data-i18n="none">Off</option>
@@ -390,13 +421,13 @@ button:disabled{opacity:.35;cursor:not-allowed}
 <div class="foot-right"><span id="footTime">--:--:--</span><span class="sep">|</span><span data-i18n="footModel">Model V3 · ResNet18 · ONNX Runtime</span></div>
 </footer>
 <script>
-const PAGES={{pages}};let cur=0;let lang='en';
+let PAGES={{pages}};let cur=0;let lang='en';
 const I18N={
  zh:{title:'SMT AOI 复判系统',running:'系统运行中',prev:'上一页',next:'下一页',hint:'← → 键翻页 · 每次翻页实时模型推理 · 双击图片重新推理',dblHint:'双击重新推理',
   platform:'平台状态 · Genio 720',cpuUse:'CPU 占用',cpuFreq:'CPU 频率',temp:'芯片温度',memUse:'内存占用',
   aiEngine:'AI 推理引擎',provider:'Execution Provider',infMode:'推理模式',threshold:'判定阈值',totalInf:'累计推理',avgMs:'平均耗时/张',
   model:'模型',page:'第 {p} / {n} 页',inferring:' · 推理中',
-  truth:'真值',conf:'置信',confH:'高',confM:'中',confL:'低',trueNG:'真NG',
+  truth:'真值',noLabel:'未标注',gallerySet:'图集',galDefault:'人工确认 723',galUnseen:'未标注 1000',conf:'置信',confH:'高',confM:'中',confL:'低',trueNG:'真NG',
   tabMetric:'版本 · 指标',tabStruct:'内部结构',modelVersion:'版本',trainedAt:'训练日期',trainSamples:'训练样本',valAuc:'验证 AUC',defaultThr:'默认阈值',framework:'训练框架',datasetName:'数据集',runtimeEnv:'运行时环境 · On-Device',ortVer:'ONNX Runtime',epVer:'NeuroPilot EP',provList:'Providers',neuronRt:'Neuron Runtime',soc:'SoC',archInfo:'架构',osVer:'系统',epOk:'已注册',epMissing:'未注册',neuronYes:'已安装',neuronNo:'未检测到',modelInfo:'模型内部信息',architecture:'网络结构',params:'参数量',layers:'层数',inputShape:'输入',outputShape:'输出',
   modelSize:'模型大小',opset:'ONNX Opset',inferCount:'推理节点数',clsStat:'分类统计（本页）',pageNG:'本页真NG',pageOK:'本页真OK',agree:'预测一致率',
   basis:'依据',autoPlay:'自动翻页',interval:'间隔',none:'不自动',footModel:'模型 V3 · ResNet18 · ONNX Runtime',defects:{缺件:'缺件',翻件:'翻件',偏位:'偏位',少锡:'少锡',短路:'散锡/短路',散锡:'散锡',读取失败:'读取失败',无非空区域:'无可识别区域',目标过小:'目标过小',未检出明显缺陷特征:'未检出明显缺陷'}},
@@ -404,7 +435,7 @@ const I18N={
   platform:'Platform Status · Genio 720',cpuUse:'CPU Usage',cpuFreq:'CPU Freq',temp:'Chip Temp',memUse:'Memory',
   aiEngine:'AI Inference Engine',provider:'Execution Provider',infMode:'Inference Mode',threshold:'Threshold',totalInf:'Total Inferences',avgMs:'Avg ms/img',
   model:'Model',page:'Page {p} / {n}',inferring:' · Inferring',
-  truth:'GT',conf:'Conf',confH:'High',confM:'Med',confL:'Low',trueNG:'True NG',
+  truth:'GT',noLabel:'Unlabelled',gallerySet:'Gallery',galDefault:'Labelled 723',galUnseen:'Unseen 1000',conf:'Conf',confH:'High',confM:'Med',confL:'Low',trueNG:'True NG',
   tabMetric:'Version · Metrics',tabStruct:'Structure',modelVersion:'Version',trainedAt:'Trained',trainSamples:'Train Samples',valAuc:'Val AUC',defaultThr:'Default Thresh',framework:'Framework',datasetName:'Dataset',runtimeEnv:'Runtime · On-Device',ortVer:'ONNX Runtime',epVer:'NeuroPilot EP',provList:'Providers',neuronRt:'Neuron Runtime',soc:'SoC',archInfo:'Arch',osVer:'OS',epOk:'registered',epMissing:'not registered',neuronYes:'installed',neuronNo:'not found',modelInfo:'Model Internals',architecture:'Architecture',params:'Parameters',layers:'Layers',inputShape:'Input',outputShape:'Output',
   modelSize:'Model Size',opset:'ONNX Opset',inferCount:'Graph Nodes',clsStat:'Page Statistics',pageNG:'True NG',pageOK:'True OK',agree:'Agreement',
   basis:'Basis',autoPlay:'Auto-play',interval:'Interval',none:'Off',footModel:'Model V3 · ResNet18 · ONNX Runtime',defects:{缺件:'Missing',翻件:'Flipped',偏位:'Misaligned',少锡:'Insufficient Solder',短路:'Bridge',散锡:'Solder Spatter',读取失败:'Read Error',无非空区域:'No Region',目标过小:'Too Small',未检出明显缺陷特征:'No Obvious Defect'}}
@@ -427,6 +458,13 @@ function applyTheme(){
  localStorage.setItem('aoi_theme',theme);
 }
 function toggleTheme(){theme=theme==='dark'?'mobi':'dark';applyTheme();}
+// 图集切换
+function switchGallery(name){
+ fetch('/gallery/'+name).then(r=>r.json()).then(d=>{
+  if(d.error){return;}
+  PAGES=d.pages;cur=0;load(0);
+ });
+}
 // 模型面板内切换：版本·指标 / 内部结构
 function switchMTab(name){
  document.querySelectorAll('.mtab').forEach(b=>b.classList.toggle('active',b.dataset.mpane===name));
@@ -443,21 +481,24 @@ function setAuto(){
 }
 function cardHTML(it,pos){
  const c=it.pred===1?'ng':'ok';
- const truth=it.truth===1?t('trueNG'):'OK';
- const hit=it.pred===it.truth;
+ const known=it.truth>=0;
+ const truth=known?(it.truth===1?t('trueNG'):'OK'):t('noLabel');
+ const hit=known?it.pred===it.truth:null;
+ const tcls=known?(hit?'hit':'miss'):'unknown';
+ const mark=known?(hit?'✓':'✗'):'';
  const conf=it.p>=0.9||it.p<=0.1?t('confH'):(it.p>=0.7||it.p<=0.3?t('confM'):t('confL'));
- return `<div class="card ${c}" data-pos="${pos}"><span class="single">1x</span><div class="truth ${hit?'hit':'miss'}">${t('truth')}:${truth} ${hit?'✓':'✗'}</div><div class="imgbox"><img src="${it.img}" title="${t('dblHint')}"></div><div class="info"><div class="row1"><span class="verdict ${c}">${it.label}</span><span class="conf">${t('conf')}${conf}</span></div><div class="bar"><div style="width:${it.p*100}%;background:${c==='ng'?'var(--ng)':'var(--ok)'}"></div></div><div class="detail"><span class="pct">P(NG) ${(it.p*100).toFixed(1)}%</span><span>${it.time_ms.toFixed(0)}ms</span></div></div></div>`;
+ return `<div class="card ${c}" data-pos="${pos}"><span class="single">1x</span><div class="truth ${tcls}">${t('truth')}:${truth} ${mark}</div><div class="imgbox"><img src="${it.img}" title="${t('dblHint')}"></div><div class="info"><div class="row1"><span class="verdict ${c}">${it.label}</span><span class="conf">${t('conf')}${conf}</span></div><div class="bar"><div style="width:${it.p*100}%;background:${c==='ng'?'var(--ng)':'var(--ok)'}"></div></div><div class="detail"><span class="pct">P(NG) ${(it.p*100).toFixed(1)}%</span><span>${it.time_ms.toFixed(0)}ms</span></div></div></div>`;
 }
 function render(d){
  window._lastData=d;
  document.getElementById('grid').innerHTML=d.items.map((it,i)=>cardHTML(it,i)).join('');
  // 本页统计
- const n=d.items.length;
- let ng=0,agree=0;
- d.items.forEach(it=>{if(it.truth===1)ng++;if(it.pred===it.truth)agree++;});
- document.getElementById('pgNg').textContent=ng;
- document.getElementById('pgOk').textContent=n-ng;
- document.getElementById('pgAgree').textContent=(agree/n*100).toFixed(0)+'%';
+ const kn=d.items.filter(it=>it.truth>=0);
+ const ng=kn.filter(it=>it.truth===1).length;
+ const agree=kn.filter(it=>it.pred===it.truth).length;
+ document.getElementById('pgNg').textContent=kn.length?ng:'--';
+ document.getElementById('pgOk').textContent=kn.length?kn.length-ng:'--';
+ document.getElementById('pgAgree').textContent=kn.length?(agree/kn.length*100).toFixed(0)+'%':'--';
 }
 let _runtime=null;
 function applyRuntime(d){
@@ -613,6 +654,19 @@ def infer_one_api():
     return jsonify(item)
 
 
+@app.route("/gallery/<name>")
+def gallery_switch(name):
+    """切换图库，返回新图集的页数。"""
+    global GALLERY, ACTIVE
+    if name not in GALLERIES or not GALLERIES[name]:
+        return jsonify(error=f"unknown gallery: {name}"), 404
+    ACTIVE = name
+    GALLERY = GALLERIES[name]
+    pages = (len(GALLERY) + PAGE_SIZE - 1) // PAGE_SIZE
+    print(f"[app] switch gallery -> {name} ({len(GALLERY)} 张 / {pages} 页)")
+    return jsonify(name=name, count=len(GALLERY), pages=pages)
+
+
 @app.route("/logo")
 def logo_api():
     from flask import send_file
@@ -707,6 +761,7 @@ def main():
     init_session(args.model, args.ep)
     build_model_info(args.model)
     load_gallery(args.gallery)
+    load_unseen("unseen.csv")
     print(f"[app] threshold={THRESHOLD} (NG 概率 >= {THRESHOLD} 判为 NG)")
     print(f"[app] http://0.0.0.0:{args.port}")
     app.run(host=args.host, port=args.port, debug=False)

@@ -13,6 +13,8 @@ classification statistics, and Genio 720 platform telemetry.
 | `aoi_review_resnet18_mobiwire_v4.onnx` | ResNet18, opset 18, single file with embedded weights (43 MB) |
 | `gallery.csv` | Gallery index: `image_path,category,is_true_ng` |
 | `gallery_images/` | Component crop images, 723 files (361 OK / 362 NG) |
+| `unseen_images/` | 1000 crops that never entered training and come from unseen board ids |
+| `unseen.csv` | Index for the unseen set; `is_true_ng = -1` because it carries no label |
 | `logo.png` | UI logo |
 | `prepare_gallery.py` | Rebuilds `gallery.csv` + `gallery_images/` from source datasets (optional, not needed to run) |
 
@@ -104,6 +106,8 @@ File naming follows the source AOI machine:
 ## UI Features
 
 - 9-up gallery grid with per-image verdict and confidence
+- Gallery selector switches between the 723 labelled crops and the 1000 unlabelled ones; unlabelled
+  cards show `未标注 / Unlabelled` and are excluded from the agreement rate
 - **Double-click an image to re-infer it on its own** — the card is refreshed, marked `1x`, and shows
   the single-image latency (typically 2–3× the per-image cost of a batch of 9)
 - Page-level statistics: NG / OK counts, agreement rate, defect type
