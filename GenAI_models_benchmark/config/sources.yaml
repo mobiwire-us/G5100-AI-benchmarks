@@ -1,0 +1,17 @@
+local_packages_dir: models
+profile: pr2
+official:
+  overview: "https://genio.mediatek.com/doc/iot-aihub/ai_hub/supported_os/yocto/litert_gai.html"
+  benchmark: "https://genio.mediatek.com/doc/iot-aihub/ai_hub/benchmark.html"
+  model_zoo_g720: "https://genio.mediatek.com/doc/iot-aihub/ai_hub/model_zoo/litert_gai/litert_gai_g720.html"
+  llm_runner: "https://genio.mediatek.com/doc/iot-aihub/ai_hub/supported_os/yocto/litert_gai/llm_cmdline_tool.html"
+  vlm_runner: "https://genio.mediatek.com/doc/iot-aihub/ai_hub/supported_os/yocto/litert_gai/vlm_cmdline_tool.html"
+  asr_runner: "https://genio.mediatek.com/doc/iot-aihub/ai_hub/supported_os/yocto/litert_gai/asr_cmdline_tool.html"
+fallback_policy: "public download links are Not provided / Contact FAE; do not fabricate links"
+target_models: 15  # 8 LLM + 4 VLM + 3 ASR (Qwen3VL-4B has no G720 package)
+pending_download:
+  - {id: qwen3-4b, reason: "truncated package deleted; re-downloading by user"}
+  - {id: qwen3-8b, reason: "downloading by user"}
+  - {id: qwen3.5-4b, reason: "downloading by user"}
+skip_packages:
+  - {id: qwen3vl-4b, reason: "MTK model-zoo shows no G720 package ('-'); G5100 package fails to load; skip per handoff"}

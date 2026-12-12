@@ -1,0 +1,18 @@
+{
+  "model": "qwen3-asr-0.6b",
+  "run": "run3",
+  "variant": "record",
+  "command": "asr_cmdline_tool qwen3-asr /usr/share/llm/qwen3-asr-0.6b/config-yocto_qwen3-asr-0.6b.yaml --wav /usr/share/llm/qwen3-asr-0.6b/400.wav -m 200",
+  "monitor": {
+    "samples": 0,
+    "file": "/media/wilson/E2B4018AB4016281/AI_Models/GenAI Models/GenAIBenchmark/data/raw/pr2/qwen3-asr-0.6b/run3/monitor.jsonl"
+  },
+  "exit_code": 0,
+  "start_utc": "2026-12-07T13:01:40.581348+00:00",
+  "end_utc": "2026-12-07T13:01:46.268432+00:00",
+  "wall_sec": 5.687084,
+  "answers": [
+    "language English<asr_text>Everywhere that slave morality gains the ascendancy, language shows a tendency to approximate the significations of the word good and stupid.</eos></end>\n\n[Full Response]\nlanguage English<asr_text>Everywhere that slave morality gains the ascendancy, language shows a tendency to approximate the significations of the word good and stupid."
+  ],
+  "answers_sha256": "c1322747da1047b826694d56049b9191c02ef3c515ae4016ef28c9a7dc743142"
+}

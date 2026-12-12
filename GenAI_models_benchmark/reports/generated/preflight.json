@@ -1,0 +1,49 @@
+{
+  "env": {
+    "BOARD_HOST": "192.168.3.160",
+    "BOARD_PORT": "22",
+    "BOARD_USER": "root",
+    "BOARD_AUTH_METHOD": "none",
+    "BOARD_PASSWORD": "",
+    "BOARD_KEY": "",
+    "MODEL_ROOT": "/usr/share/llm",
+    "RESULT_ROOT": "/data/benchmark-results",
+    "IMAGE_PROFILE": "pr2",
+    "EXPECTED_KERNEL": "6.6.152",
+    "MONITOR_HZ_LLM": "0.88",
+    "MONITOR_HZ_ASR": "4",
+    "TIMEOUT_SEC": "420",
+    "COOLDOWN_SEC": "5"
+  },
+  "profile": "pr2",
+  "checks": {
+    "kernel": {
+      "ok": true,
+      "actual": "6.6.152-mtk+g251059a6facb-ga58e0c611f13",
+      "expected_prefix": "6.6.152"
+    },
+    "release": {
+      "ok": true,
+      "content": "ID=rity-demo\nNAME=\"Rity Demo Layer\"\nVERSION=\"26.1-dev (scarthgap)\"\nVERSION_ID=26.1-dev\nVERSION_CODENAME=\"scarthgap\"\nPRETTY_NAME=\"Rity Demo Layer 26.1-dev (scarthgap)\"\nCPE_NAME=\"cpe:/o:openembedded:rity-demo:26.1-dev\""
+    },
+    "disk": {
+      "ok": true,
+      "output": "Filesystem     1K-blocks    Used Available Use% Mounted on\n/dev/root      120736156 7750096 107906552   7% /"
+    },
+    "runners": {
+      "ok": true,
+      "needed": [
+        "asr_cmdline_tool",
+        "llm_cmdline_tool",
+        "mllm_llava"
+      ],
+      "missing": [],
+      "output": "/usr/sbin/asr_cmdline_tool\n/usr/sbin/llm_cmdline_tool\n/usr/sbin/mllm_llava"
+    },
+    "asr_models": {
+      "ok": true,
+      "output": "Usage: asr_cmdline_tool <model> [--wav <file.wav>] [model args...]\nModels:\n  moonshine    run_moonshine_asr.sh     installed      assets: MISSING /usr/share/llm/moonshine-tiny\n  qwen3-asr    main_qwen3_asr           installed      assets: MISSING /usr/share/llm/qwen3-asr-0.6b\n  whisper      main_whisper             installed      assets: MISSING /usr/share/llm/whisper-base-8w16a"
+    }
+  },
+  "ok": true
+}

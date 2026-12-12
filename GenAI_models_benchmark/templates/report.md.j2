@@ -1,0 +1,63 @@
+# G720 EVK Benchmark 复现报告 — PR2 单镜像
+
+> 项目：MediaTek Genio 720 EVK，rity v26.1-pr2（内核 6.6.152）
+> 轮次：每模型 1 轮预热（不计均值）+ 3 轮正式测试（mean / min–max）
+> 对照：MTK AI Hub 发布值（delta_pct）；**本报告不含 pr2_vs_v26.0 列**（仅单镜像）
+
+## 1. 总览
+
+| 项目 | 值 |
+|---|---|
+| 可运行模型 | {{ runnable_count }} |
+| 已解析模型 | {{ parsed_count }} |
+| 超差项（\|delta_pct\| > {{ threshold }}%） | {{ over_threshold_count }} |
+| 答案一致性异常 | {{ inconsistent_count }} |
+| 不可用/缺失资产 | 见 `missing_assets.md` |
+
+## 2. 关键结论
+
+- PR2 单镜像，未做烧录、未做双镜像对比。
+- 所有 `[UNVERIFIED]`、`not like-for-like`、冷启动 `n=1` 标记原样保留。
+- VLM "Prompt Mode" 存在定义不一致：Qwen3-VL-2B / Gemma4-E2B 含视觉步骤，Qwen3.5-2B 不含；分别列示。
+
+## 3. 跨模型对比
+
+| 模型 | 类别 | Decode (tok/s) | delta_pct | Prompt Mode (tok/s) | 口径 | delta_pct | ViT (ms) | 答案一致 |
+|---|---|---:|---:|---:|---:|---:|---:|:---:|
+{% for row in rows -%}
+| {{ row.id }} | {{ row.category }} | {{ row.decode }} | {{ row.decode_delta }} | {{ row.prompt }} | {{ row.prompt_label }} | {{ row.prompt_delta }} | {{ row.vit }} | {{ row.consistent }} |
+{% endfor %}
+
+## 4. 超差项（> ±{{ threshold }}%）
+
+{% if over_rows -%}
+{% for r in over_rows -%}
+- **{{ r.id }} / {{ r.metric }}**: {{ r.value }} vs MTK {{ r.published }} → {{ r.delta_pct }}%，{{ r.reason }}
+{% endfor -%}
+{%- else -%}
+无。
+{%- endif %}
+
+## 5. `[UNVERIFIED]` / not like-for-like 清单
+
+{% for m in models -%}
+{% if m.known_issues or m.not_like_for_like -%}
+- **{{ m.id }}**: {{ m.known_issues | join('; ') }}{% if m.not_like_for_like %}；**not like-for-like**{% endif %}
+{% endif -%}
+{% endfor %}
+
+## 6. 缺失资产与不可用指标
+
+见 `reports/generated/missing_assets.md`：
+- `qwen3-4b.zip` 截断（无中央目录）；
+- `qwen3-8b`、`qwen3.5-4b` 本地缺包；
+- `qwen3vl-4b` MTK 无 G720 包（skip）；
+- Moonshine-Tiny 无 timing 指标，仅 wall time + 转录匹配。
+
+## 7. 待反馈 MTK 的问题
+
+1. Gemma3-1B：62 条纯空白 tokenizer 条目导致 hang（n=1）。
+2. Gemma3-4B：Yocto 配置模型文件名与包不匹配导致加载失败。
+3. Llama3.2-1B/3B：脚本误用 Qwen 模板；3B stop token 列表被注释。
+4. VLM "Prompt Mode" 定义不统一。
+5. Qwen3-VL-2B ViT +17%，原因 `[UNVERIFIED]`。

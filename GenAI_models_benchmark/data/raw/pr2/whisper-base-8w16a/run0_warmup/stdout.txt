@@ -1,0 +1,30 @@
+INFO: Initializing Whisper runtime...
+INFO: Successfully loaded libneuronusdk_runtime.mtk.so!
+INFO: [whisper-dec] past_k[0] shape = [1,8,256,64]
+INFO: [whisper-dec] cross_k[0] shape = [1,8,1500,64]
+INFO: [whisper-dec] curr_k[0] shape = [1,8,1,64]
+INFO: Whisper IO check ok: numLayer=6 cache=262144B slot=1024B cross=1536000B
+INFO: Whisper padding: mask used=528 alloc=528 | pastK0 used=262144 alloc=262144 | emb used=1024 alloc=1024 | posEmb used=1024 alloc=1024
+INFO: Whisper padding: crossK0 used=1536000 alloc=1536000 | crossV0 used=1536000 alloc=1536000 | encOut1 used=1536000
+INFO: Whisper padding: encIn used=480000 alloc=480000
+INFO: Init done in 0.136009s
+INFO: Initialized HuggingFace tokenizer.
+INFO: Vocab size: 51865
+INFO: Loading WAV: /usr/share/llm/whisper-base-8w16a/00.wav
+INFO: WAV: rate=16000 ch=1 samples=238720
+INFO: Mel: n_mel=80 n_len=3000
+
+[Forced tokens] 50258 50259 50359 50363 
+
+Response [Max = 128]:
+ I wanted to share a few things, but I'm not going to not share as much as I wanted to share because we are starting late. I'd like to get this thing going so we all get home in a decent hour. This election is very important to us.</eos></end>
+
+[Full Transcription]
+ I wanted to share a few things, but I'm not going to not share as much as I wanted to share because we are starting late. I'd like to get this thing going so we all get home in a decent hour. This election is very important to us.
+
+[Generated Tokens] 286 1415 281 2073 257 1326 721 11 457 286 478 406 516 281 406 2073 382 709 382 286 1415 281 2073 570 321 366 2891 3469 13 286 1116 411 281 483 341 551 516 370 321 439 483 1280 294 257 8681 1773 13 639 6618 307 588 1021 281 505 13 
+
+[Latency]
+  TTFT (after WAV loaded -> first token): 204.56 ms (encoder 178.35 ms, forced prefix 26.1017 ms)
+  Encoder (after WAV loaded -> encoder done): 178.35 ms
+  Generative Mode: 166.26 token/s (6.01467 ms/token)

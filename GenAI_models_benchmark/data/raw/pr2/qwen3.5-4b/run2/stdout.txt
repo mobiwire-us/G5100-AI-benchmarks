@@ -1,0 +1,81 @@
+INFO: Using yaml config file: /usr/share/llm/qwen3.5-4b-4w16a/config-yocto_np8-qwen3.5-4b-4w16a.yaml
+INFO: Reading prompt from file: /usr/share/llm/qwen3.5-4b-4w16a/prompts/sample_prompt-introduction.txt
+INFO: Begin LLaVA model init...
+Done Parsing YAML
+INFO: Successfully loaded libneuronusdk_runtime.mtk.so!
+INFO: Loading CLIP DLA: <FileSource: /usr/share/llm/qwen3.5-4b-4w16a/encoder/qwen3_5_4B_sym4W_sym16A_np8_0.dla>
+INFO: mClipExecutor->getModelOutputSizeBytes(0)
+INFO: Done LLaVA init. (Time taken: 1.04335s)
+INFO: Initialized HuggingFace tokenizer.
+INFO: Vocab size: 248070
+=========== Processing the 0-th input. ===========
+INFO: Preformatted prompt with 'Qwen3NoInputNoThink'
+INFO: Rotary embedding. (Time taken: 0.000513472s)
+INFO: imageSizeBytes:1769472
+INFO: Done CLIP dla inference in: 0.609093s
+INFO: Done analyzing prompt (Total 161 tokens) in 2.61286s (97.9769 tok/s)
+INFO: Hot swapping to 1t model...
+INFO: Done model hot swapping. (Time taken: 0.0823658s)
+
+Response [Max Length = 512]:
+This image captures a vibrant, close-up scene in a garden, focusing on a single, bright pink cosmos flower as the central subject.
+
+**Main Subject:**
+The most prominent feature is a large, vivid pink cosmos flower in full bloom. It has five broad petals radiating from a central point, and its center is filled with a busy bee, which appears to be actively pollinating or resting on the flower's stamens.
+
+**Surrounding Elements:**
+- **Other Flowers:** The background is filled with a variety of other flowers, creating a lush, natural setting. These include:
+    - Several other pink cosmos flowers, some in bloom and others appearing to be wilting or dying back.
+    - Bright red flowers, possibly geraniums, adding a splash of contrasting color.
+    - A small, white flower with yellow center, likely a daisy or similar variety.
+    - Dried, brown seed heads, indicating the natural lifecycle of the plants.
+
+**Background and Atmosphere:**
+- The background is softly blurred (an effect known as bokeh), featuring large green leaves and out-of-focus stems, which helps to emphasize the main pink flower in the foreground.
+- The overall lighting suggests it is daytime, with natural sunlight illuminating the scene, highlighting the textures and colors of the flowers.
+
+**Overall Impression:**
+The photograph beautifully showcases the diversity and beauty of a mixed flower bed. It highlights the interaction between a bee and a flower, symbolizing the harmony between nature and wildlife, while also capturing the different stages of floral life—from fresh blooms to drying seed heads. The composition is rich with color, texture, and the quiet energy of a thriving garden ecosystem.</eos></end>
+
+
+[Full Prompt]
+<|im_start|>user
+<|vision_start|><image><|vision_end|>Describe this image<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+
+
+[Full Response]
+This image captures a vibrant, close-up scene in a garden, focusing on a single, bright pink cosmos flower as the central subject.
+
+**Main Subject:**
+The most prominent feature is a large, vivid pink cosmos flower in full bloom. It has five broad petals radiating from a central point, and its center is filled with a busy bee, which appears to be actively pollinating or resting on the flower's stamens.
+
+**Surrounding Elements:**
+- **Other Flowers:** The background is filled with a variety of other flowers, creating a lush, natural setting. These include:
+    - Several other pink cosmos flowers, some in bloom and others appearing to be wilting or dying back.
+    - Bright red flowers, possibly geraniums, adding a splash of contrasting color.
+    - A small, white flower with yellow center, likely a daisy or similar variety.
+    - Dried, brown seed heads, indicating the natural lifecycle of the plants.
+
+**Background and Atmosphere:**
+- The background is softly blurred (an effect known as bokeh), featuring large green leaves and out-of-focus stems, which helps to emphasize the main pink flower in the foreground.
+- The overall lighting suggests it is daytime, with natural sunlight illuminating the scene, highlighting the textures and colors of the flowers.
+
+**Overall Impression:**
+The photograph beautifully showcases the diversity and beauty of a mixed flower bed. It highlights the interaction between a bee and a flower, symbolizing the harmony between nature and wildlife, while also capturing the different stages of floral life—from fresh blooms to drying seed heads. The composition is rich with color, texture, and the quiet energy of a thriving garden ecosystem.
+
+[Latency]
+             TTFT: 3228.18 ms (vision 609.093 ms, tokenize 5.81073 ms)
+      Prompt Mode: 97.9769 tok/s
+      Prompt Mode (incl. vision): 79.4549 tok/s
+  Generative Mode: 6.79416 tok/s
+INFO: Hot swapping to 128t model...
+INFO: Done model hot swapping. (Time taken: 0.000610012s)
+
+[Average Performance among the given 1 prompts]
+      Prompt Mode: 97.9769 tok/s
+  Generative Mode: 6.79416 tok/s

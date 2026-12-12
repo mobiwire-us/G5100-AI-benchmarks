@@ -1,0 +1,16 @@
+model,category,decode_mean,decode_min,decode_max,decode_delta_pct,prompt_mean,prompt_delta_pct,prompt_basis,vit_mean,answer_consistent
+gemma3-1b,llm,25.766,24.8292,26.6532,-2.55,569.8863,-2.25,prefill,,True
+gemma3-4b,llm,5.7823,5.7412,5.8097,-2.49,171.817,-2.81,prefill,,True
+gemma4-e2b,vlm,11.3047,11.2949,11.3144,5.95,130.8783,2.25,incl.vision,1228.28,True
+llama3.2-1b,llm,26.005,25.8933,26.1016,4.35,389.4807,-2.77,prefill,,True
+llama3.2-3b,llm,10.3992,10.3804,10.4121,0.38,148.4073,-3.36,prefill,,True
+moonshine-tiny,asr,,,,,,,prefill,,True
+qwen3-0.6b,llm,21.7253,20.2991,22.4933,-5.25,505.826,-5.62,prefill,,True
+qwen3-1.7b,llm,13.8031,13.7574,13.8372,-0.27,258.3137,-1.68,prefill,,True
+qwen3-4b,llm,7.2039,7.1741,7.2246,-0.64,122.527,-2.43,prefill,,True
+qwen3-8b,llm,4.804,4.7807,4.8267,0.92,78.2985,-2.33,prefill,,True
+qwen3-asr-0.6b,asr,7.7006,7.6954,7.7085,8.46,128.6413,0.82,prefill,,True
+qwen3.5-2b,vlm,9.2684,9.1921,9.3168,0.09,252.4253,0.65,prefill,611.1067,True
+qwen3.5-4b,vlm,6.8562,6.7942,6.8916,-0.2,97.8857,0.71,prefill,609.6133,True
+qwen3vl-2b,vlm,14.6919,14.6876,14.6964,1.81,203.9713,2.11,incl.vision,496.25,True
+whisper-base-8w16a,asr,173.5057,173.215,173.719,-0.74,,,prefill,,True

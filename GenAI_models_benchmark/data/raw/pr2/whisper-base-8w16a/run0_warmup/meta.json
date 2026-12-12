@@ -1,0 +1,18 @@
+{
+  "model": "whisper-base-8w16a",
+  "run": "run0_warmup",
+  "variant": "record",
+  "command": "asr_cmdline_tool whisper /usr/share/llm/whisper-base-8w16a/config-yocto_whisper-base-8w16a.yaml --wav /usr/share/llm/whisper-base-8w16a/00.wav -m 128 --tokens 50258,50259,50359,50363",
+  "monitor": {
+    "samples": 0,
+    "file": "/media/wilson/E2B4018AB4016281/AI_Models/GenAI Models/GenAIBenchmark/data/raw/pr2/whisper-base-8w16a/run0_warmup/monitor.jsonl"
+  },
+  "exit_code": 0,
+  "start_utc": "2026-12-07T12:52:55.451178+00:00",
+  "end_utc": "2026-12-07T12:52:56.336992+00:00",
+  "wall_sec": 0.885814,
+  "answers": [
+    "I wanted to share a few things, but I'm not going to not share as much as I wanted to share because we are starting late. I'd like to get this thing going so we all get home in a decent hour. This election is very important to us.</eos></end>\n\n[Full Transcription]\n I wanted to share a few things, but I'm not going to not share as much as I wanted to share because we are starting late. I'd like to get this thing going so we all get home in a decent hour. This election is very important to us.\n\n[Generated Tokens] 286 1415 281 2073 257 1326 721 11 457 286 478 406 516 281 406 2073 382 709 382 286 1415 281 2073 570 321 366 2891 3469 13 286 1116 411 281 483 341 551 516 370 321 439 483 1280 294 257 8681 1773 13 639 6618 307 588 1021 281 505 13"
+  ],
+  "answers_sha256": "c8433fa7b1373846efefd6eeb8ca0b0d3adc6f223f44dee89286bacecc046bf8"
+}

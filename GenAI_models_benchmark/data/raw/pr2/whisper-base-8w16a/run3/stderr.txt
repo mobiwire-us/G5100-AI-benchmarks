@@ -1,0 +1,17 @@
+[llm_sdk][1] Initializing Whisper runtime...
+WARN: Failed to load libneuron_runtime.so, trying libneuronusdk_runtime.mtk.so...
+[neuron_runtime_library_init][2] Failed to load libneuron_runtime.so, trying libneuronusdk_runtime.mtk.so...
+[neuron_runtime_library_init][1] Successfully loaded libneuronusdk_runtime.mtk.so!
+[llm_sdk][1] [whisper-dec] past_k[0] shape = [1,8,256,64]
+[llm_sdk][1] [whisper-dec] cross_k[0] shape = [1,8,1500,64]
+[llm_sdk][1] [whisper-dec] curr_k[0] shape = [1,8,1,64]
+[llm_sdk][1] Whisper IO check ok: numLayer=6 cache=262144B slot=1024B cross=1536000B
+[llm_sdk][1] Whisper padding: mask used=528 alloc=528 | pastK0 used=262144 alloc=262144 | emb used=1024 alloc=1024 | posEmb used=1024 alloc=1024
+[llm_sdk][1] Whisper padding: crossK0 used=1536000 alloc=1536000 | crossV0 used=1536000 alloc=1536000 | encOut1 used=1536000
+[llm_sdk][1] Whisper padding: encIn used=480000 alloc=480000
+[llm_sdk][1] Init done in 0.0661259s
+[llm_sdk][1] Initialized HuggingFace tokenizer.
+[llm_sdk][1] Vocab size: 51865
+[llm_sdk][1] Loading WAV: /usr/share/llm/whisper-base-8w16a/00.wav
+[llm_sdk][1] WAV: rate=16000 ch=1 samples=238720
+[llm_sdk][1] Mel: n_mel=80 n_len=3000

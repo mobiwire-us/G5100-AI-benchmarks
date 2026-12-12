@@ -1,0 +1,558 @@
+INFO: Using yaml config file: /usr/share/llm/gemma3-4b/config-yocto_gemma3_4b.yaml
+INFO: Reading prompt from file: /usr/share/llm/gemma3-4b/prompts/sample_prompt-introduction.txt
+INFO: Reading prompt from file: /usr/share/llm/gemma3-4b/prompts/p01.txt
+INFO: Reading prompt from file: /usr/share/llm/gemma3-4b/prompts/p02.txt
+INFO: Reading prompt from file: /usr/share/llm/gemma3-4b/prompts/p03.txt
+INFO: Reading prompt from file: /usr/share/llm/gemma3-4b/prompts/p04.txt
+INFO: Reading prompt from file: /usr/share/llm/gemma3-4b/prompts/p05.txt
+INFO: Reading prompt from file: /usr/share/llm/gemma3-4b/prompts/p06.txt
+INFO: Reading prompt from file: /usr/share/llm/gemma3-4b/prompts/p07.txt
+INFO: Reading prompt from file: /usr/share/llm/gemma3-4b/prompts/p08.txt
+INFO: Reading prompt from file: /usr/share/llm/gemma3-4b/prompts/p09.txt
+
+>>>>>>>>>>> Current yaml config: /usr/share/llm/gemma3-4b/config-yocto_gemma3_4b.yaml <<<<<<<<<<<
+INFO: Begin model init...
+INFO: Successfully loaded libneuronusdk_runtime.mtk.so!
+INFO: Done model init. (Time taken: 1.00079s)
+INFO: Initialized SentencePiece tokenizer.
+INFO: Vocab size: 262145
+=========== Processing the 0-th input. ===========
+INFO: Num prompt tokens: 5
+
+[Prompt]
+tell me about you
+
+INFO: Done analyzing prompt in 0.728914s (175.604 tok/s)
+INFO: Hot swapping to 1t model...
+INFO: Done model hot swapping. (Time taken: 1.74154s)
+
+Response [Max Length = 250]:
+ are on a date with me? 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am</end>
+
+[Full Response]
+ are on a date with me? 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am on a date with you. 
+
+I am
+
+[Latency]
+             TTFT: 738.929 ms (tokenize 9.49774 ms)
+      Prompt Mode: 175.604 tok/s
+  Generative Mode: 5.8886 tok/s
+INFO: Hot swapping to 128t model...
+INFO: Done model hot swapping. (Time taken: 1.70398s)
+=========== Processing the 1-th input. ===========
+INFO: Num prompt tokens: 15
+
+[Prompt]
+What are the main differences between TCP and UDP protocols in computer networking?
+
+INFO: Done analyzing prompt in 0.752631s (170.07 tok/s)
+INFO: Hot swapping to 1t model...
+INFO: Done model hot swapping. (Time taken: 1.64017s)
+
+Response [Max Length = 250]:
+
+▁▁▁▁*▁▁▁**Content:**
+▁▁▁▁*▁▁▁**TCP:**
+▁▁▁▁▁▁▁▁*▁▁▁**Transport:**▁▁TCP is a *reliable*, connection oriented* transport protocol.
+▁▁▁▁▁▁▁▁*▁▁▁**Characteristics:**
+▁▁▁▁▁▁▁▁▁▁▁▁*▁▁▁**Connection Oriented:***▁▁▁TCP*▁▁*does*▁▁*establish*▁▁*and*▁▁*maintain*▁▁*a*▁▁*stable*▁▁*connection*▁▁*before*▁▁*and*▁▁*during*▁▁*a*▁▁*transfer*▁▁*of*▁▁*data*.
+▁▁▁▁▁▁▁▁▁▁▁▁*▁▁▁**Reliable:***▁▁▁*It*▁▁*guarantees*▁▁*that*▁▁*data*▁▁*will*▁▁*always*▁▁*be*▁▁*delivered*▁▁*reliably*▁▁*and*▁▁*without*▁▁*error*.
+▁▁▁▁▁▁▁▁▁▁▁▁*▁▁▁**Stable:***▁▁▁*It*▁▁*provides*▁▁*a*▁▁*consistent*▁▁*and*▁▁*stable*▁▁*transfer*▁▁*of*▁▁*data*.
+▁▁▁▁▁▁▁▁*▁▁▁**Characteristics:**
+▁▁▁▁▁▁▁▁▁▁▁▁*▁▁▁**Guaranteed Delivery:**▁▁*It*▁▁*guarantees*▁▁*that*▁▁*data*▁▁*will*</end>
+
+[Full Response]
+
+▁▁▁▁*▁▁▁**Content:**
+▁▁▁▁*▁▁▁**TCP:**
+▁▁▁▁▁▁▁▁*▁▁▁**Transport:**▁▁TCP is a *reliable*, connection oriented* transport protocol.
+▁▁▁▁▁▁▁▁*▁▁▁**Characteristics:**
+▁▁▁▁▁▁▁▁▁▁▁▁*▁▁▁**Connection Oriented:***▁▁▁TCP*▁▁*does*▁▁*establish*▁▁*and*▁▁*maintain*▁▁*a*▁▁*stable*▁▁*connection*▁▁*before*▁▁*and*▁▁*during*▁▁*a*▁▁*transfer*▁▁*of*▁▁*data*.
+▁▁▁▁▁▁▁▁▁▁▁▁*▁▁▁**Reliable:***▁▁▁*It*▁▁*guarantees*▁▁*that*▁▁*data*▁▁*will*▁▁*always*▁▁*be*▁▁*delivered*▁▁*reliably*▁▁*and*▁▁*without*▁▁*error*.
+▁▁▁▁▁▁▁▁▁▁▁▁*▁▁▁**Stable:***▁▁▁*It*▁▁*provides*▁▁*a*▁▁*consistent*▁▁*and*▁▁*stable*▁▁*transfer*▁▁*of*▁▁*data*.
+▁▁▁▁▁▁▁▁*▁▁▁**Characteristics:**
+▁▁▁▁▁▁▁▁▁▁▁▁*▁▁▁**Guaranteed Delivery:**▁▁*It*▁▁*guarantees*▁▁*that*▁▁*data*▁▁*will*
+
+[Latency]
+             TTFT: 754.125 ms (tokenize 0.346082 ms)
+      Prompt Mode: 170.07 tok/s
+  Generative Mode: 5.72335 tok/s
+INFO: Hot swapping to 128t model...
+INFO: Done model hot swapping. (Time taken: 1.85573s)
+=========== Processing the 2-th input. ===========
+INFO: Num prompt tokens: 16
+
+[Prompt]
+Explain the concept of gradient descent and why it is used in machine learning.
+
+INFO: Done analyzing prompt in 0.749546s (170.77 tok/s)
+INFO: Hot swapping to 1t model...
+INFO: Done model hot swapping. (Time taken: 1.58101s)
+
+Response [Max Length = 250]:
+ Explain the advantages and disadvantages of gradient descent.
+
+Gradient descent is a type of optimization algorithm used in machine learning. It is used to find the best parameters for a model. The model's parameters are adjusted until the model is trained on the data. The gradient descent algorithm works by calculating the gradient of the data and then using it to adjust the parameters. The gradient is calculated by calculating the gradient of the data. The gradient is calculated by calculating the gradient of the data. The gradient is calculated by calculating the gradient of the data. The gradient is calculated by calculating the gradient of the data. The gradient is calculated by calculating the gradient of the data. The gradient is calculated by calculating the gradient of the data. The gradient is calculated by calculating the gradient of the data. The gradient is calculated by calculating the gradient of the data. The gradient is calculated by calculating the gradient of the data. The gradient is calculated by calculating the gradient of the data. The gradient is calculated by calculating the gradient of the data. The gradient is calculated by calculating the gradient of the data. The gradient is calculated by calculating the gradient of the data. The gradient is calculated by calculating the gradient of the data. The gradient is calculated by calculating the gradient of the data</end>
+
+[Full Response]
+ Explain the advantages and disadvantages of gradient descent.
+
+Gradient descent is a type of optimization algorithm used in machine learning. It is used to find the best parameters for a model. The model's parameters are adjusted until the model is trained on the data. The gradient descent algorithm works by calculating the gradient of the data and then using it to adjust the parameters. The gradient is calculated by calculating the gradient of the data. The gradient is calculated by calculating the gradient of the data. The gradient is calculated by calculating the gradient of the data. The gradient is calculated by calculating the gradient of the data. The gradient is calculated by calculating the gradient of the data. The gradient is calculated by calculating the gradient of the data. The gradient is calculated by calculating the gradient of the data. The gradient is calculated by calculating the gradient of the data. The gradient is calculated by calculating the gradient of the data. The gradient is calculated by calculating the gradient of the data. The gradient is calculated by calculating the gradient of the data. The gradient is calculated by calculating the gradient of the data. The gradient is calculated by calculating the gradient of the data. The gradient is calculated by calculating the gradient of the data. The gradient is calculated by calculating the gradient of the data
+
+[Latency]
+             TTFT: 751.017 ms (tokenize 0.321927 ms)
+      Prompt Mode: 170.77 tok/s
+  Generative Mode: 5.73973 tok/s
+INFO: Hot swapping to 128t model...
+INFO: Done model hot swapping. (Time taken: 1.79922s)
+=========== Processing the 3-th input. ===========
+INFO: Num prompt tokens: 15
+
+[Prompt]
+Describe how garbage collection works in modern programming languages like Java or Python.
+
+INFO: Done analyzing prompt in 0.748612s (170.983 tok/s)
+INFO: Hot swapping to 1t model...
+INFO: Done model hot swapping. (Time taken: 1.60793s)
+
+Response [Max Length = 250]:
+
+
+In modern programming languages like Java and Python, "garbage collection" refers to the automatic process of identifying and removing unused data, and this has several of:
+
+1.▁▁Automatic Memory Management:
+▁▁▁-▁▁These languages have built-in mechanisms to automatically manage memory. When an object is no longer used, the garbage collection system identifies that as unused data and automatically removes the associated data from the system's memory. This relieves the programmer of the burden of manually managing memory.
+▁▁▁-▁▁This reduces memory leaks, which are a common cause of bugs.
+
+2.▁▁Reduced Memory Leaks:
+▁▁▁-▁▁By automating memory management, garbage collection reduces memory leaks. These are a common cause of bugs.
+▁▁▁-▁▁A memory leak can cause a program to crash or behave unexpectedly.
+
+3.▁▁Simplified Development:
+▁▁▁-▁▁Automatic memory management simplifies development by reducing the burden of memory management.
+▁▁▁-▁▁Programers can focus on more on the application logic rather than on memory management.
+
+4.▁▁Increased Productivity:
+▁▁▁-▁▁Automatic memory management increases productivity by reducing the time spent on memory management.
+▁▁▁-▁▁Programers can spend more time on application logic and development.
+
+5</end>
+
+[Full Response]
+
+
+In modern programming languages like Java and Python, "garbage collection" refers to the automatic process of identifying and removing unused data, and this has several of:
+
+1.▁▁Automatic Memory Management:
+▁▁▁-▁▁These languages have built-in mechanisms to automatically manage memory. When an object is no longer used, the garbage collection system identifies that as unused data and automatically removes the associated data from the system's memory. This relieves the programmer of the burden of manually managing memory.
+▁▁▁-▁▁This reduces memory leaks, which are a common cause of bugs.
+
+2.▁▁Reduced Memory Leaks:
+▁▁▁-▁▁By automating memory management, garbage collection reduces memory leaks. These are a common cause of bugs.
+▁▁▁-▁▁A memory leak can cause a program to crash or behave unexpectedly.
+
+3.▁▁Simplified Development:
+▁▁▁-▁▁Automatic memory management simplifies development by reducing the burden of memory management.
+▁▁▁-▁▁Programers can focus on more on the application logic rather than on memory management.
+
+4.▁▁Increased Productivity:
+▁▁▁-▁▁Automatic memory management increases productivity by reducing the time spent on memory management.
+▁▁▁-▁▁Programers can spend more time on application logic and development.
+
+5
+
+[Latency]
+             TTFT: 750.133 ms (tokenize 0.370159 ms)
+      Prompt Mode: 170.983 tok/s
+  Generative Mode: 5.71765 tok/s
+INFO: Hot swapping to 128t model...
+INFO: Done model hot swapping. (Time taken: 1.7499s)
+=========== Processing the 4-th input. ===========
+INFO: Num prompt tokens: 17
+
+[Prompt]
+What is the role of an operating system kernel and which subsystems does it manage?
+
+INFO: Done analyzing prompt in 0.748709s (170.961 tok/s)
+INFO: Hot swapping to 1t model...
+INFO: Done model hot swapping. (Time taken: 1.65192s)
+
+Response [Max Length = 250]:
+
+*It's all about the operating system kernel and which subsystems does it manage?
+*It's all about the operating system kernel and which subsystems does it manage?
+*It's all about the operating system kernel and which subsystems does it manage?
+*It's all about the operating system kernel and which subsystems does it manage?
+*It's all about the operating system kernel and which subsystems does it manage?
+*It's all about the operating system kernel and which subsystems does it manage?
+*It's all about the operating system kernel and which subsystems does it manage?
+*It's all about the operating system kernel and which subsystems does it manage?
+*It's all about the operating system kernel and which subsystems does it manage?
+*It's all about the operating system kernel and which subsystems does it manage?
+*It's all about the operating system kernel and which subsystems does it manage?
+*It's all about the operating system kernel and which subsystems does it manage?
+*It's all about the operating system kernel and which subsystems does it manage?
+*It's all about the operating system kernel and which subsystems does it manage</end>
+
+[Full Response]
+
+*It's all about the operating system kernel and which subsystems does it manage?
+*It's all about the operating system kernel and which subsystems does it manage?
+*It's all about the operating system kernel and which subsystems does it manage?
+*It's all about the operating system kernel and which subsystems does it manage?
+*It's all about the operating system kernel and which subsystems does it manage?
+*It's all about the operating system kernel and which subsystems does it manage?
+*It's all about the operating system kernel and which subsystems does it manage?
+*It's all about the operating system kernel and which subsystems does it manage?
+*It's all about the operating system kernel and which subsystems does it manage?
+*It's all about the operating system kernel and which subsystems does it manage?
+*It's all about the operating system kernel and which subsystems does it manage?
+*It's all about the operating system kernel and which subsystems does it manage?
+*It's all about the operating system kernel and which subsystems does it manage?
+*It's all about the operating system kernel and which subsystems does it manage
+
+[Latency]
+             TTFT: 750.174 ms (tokenize 0.31262 ms)
+      Prompt Mode: 170.961 tok/s
+  Generative Mode: 5.74076 tok/s
+INFO: Hot swapping to 128t model...
+INFO: Done model hot swapping. (Time taken: 1.6736s)
+=========== Processing the 5-th input. ===========
+INFO: Num prompt tokens: 15
+
+[Prompt]
+Compare supervised learning and unsupervised learning with two short examples for each category.
+
+INFO: Done analyzing prompt in 0.749688s (170.738 tok/s)
+INFO: Hot swapping to 1t model...
+INFO: Done model hot swapping. (Time taken: 1.61498s)
+
+Response [Max Length = 250]:
+
+
+**Supervised Learning**
+
+*▁▁▁**Example 1: Image Classification**
+
+▁▁▁▁*▁▁▁**Scenario:** A system designed to identify images as containing cats or cats.
+▁▁▁▁*▁▁▁**How it works:** A system trained with labeled images of cats.▁▁It learns to associate specific features with images with "cat" to identify these images.
+▁▁▁▁*▁▁▁**Example:** A system trained with labeled images of cats.▁▁It learns to associate specific features with images with "cat" to identify these images.
+▁▁▁▁*▁▁▁**Example:** A system trained with labeled images of cats.▁▁It learns to associate specific features with images with "cat" to identify these images.
+
+*▁▁▁**Example:** A system trained with labeled images of cats.▁▁It learns to associate specific features with images with "cat" to identify these images.
+
+*▁▁▁**Example:** A system trained with labeled images of cats.▁▁It learns to associate specific features with images with "cat" to identify these images.
+
+*▁▁▁**Example:** A system trained with labeled images of cats.▁▁It learns to associate specific features with images with "cat" to identify these images.
+
+*▁▁▁**Example:** A system trained with labeled images</end>
+
+[Full Response]
+
+
+**Supervised Learning**
+
+*▁▁▁**Example 1: Image Classification**
+
+▁▁▁▁*▁▁▁**Scenario:** A system designed to identify images as containing cats or cats.
+▁▁▁▁*▁▁▁**How it works:** A system trained with labeled images of cats.▁▁It learns to associate specific features with images with "cat" to identify these images.
+▁▁▁▁*▁▁▁**Example:** A system trained with labeled images of cats.▁▁It learns to associate specific features with images with "cat" to identify these images.
+▁▁▁▁*▁▁▁**Example:** A system trained with labeled images of cats.▁▁It learns to associate specific features with images with "cat" to identify these images.
+
+*▁▁▁**Example:** A system trained with labeled images of cats.▁▁It learns to associate specific features with images with "cat" to identify these images.
+
+*▁▁▁**Example:** A system trained with labeled images of cats.▁▁It learns to associate specific features with images with "cat" to identify these images.
+
+*▁▁▁**Example:** A system trained with labeled images of cats.▁▁It learns to associate specific features with images with "cat" to identify these images.
+
+*▁▁▁**Example:** A system trained with labeled images
+
+[Latency]
+             TTFT: 751.201 ms (tokenize 0.359312 ms)
+      Prompt Mode: 170.738 tok/s
+  Generative Mode: 5.73541 tok/s
+INFO: Hot swapping to 128t model...
+INFO: Done model hot swapping. (Time taken: 1.62305s)
+=========== Processing the 6-th input. ===========
+INFO: Num prompt tokens: 15
+
+[Prompt]
+How does a convolutional neural network process image data and extract useful features?
+
+INFO: Done analyzing prompt in 0.752033s (170.205 tok/s)
+INFO: Hot swapping to 1t model...
+INFO: Done model hot swapping. (Time taken: 1.62708s)
+
+Response [Max Length = 250]:
+
+\section{How Convolutional Neural Networks Process Image Data and Extract Useful Features?}
+\section{How Convolutional Neural Networks Process Image Data and Extract Useful Features?}
+\section{How Convolutional Neural Networks Process Image Data and Extract Useful Features?}
+\section{How Convolutional Neural Networks Process Image Data and Extract Useful Features?}
+\section{How Convolutional Neural Networks Process Image Data and Extract Useful Features?}
+\section{How Convolutional Neural Networks Process Image Data and Extract Useful Features?}
+\section{How Convolutional Neural Networks Process Image Data and Extract Useful Features?}
+\section{How Convolutional Neural Networks Process Image Data and Extract Useful Features?}
+\section{How Convolutional Neural Networks Process Image Data and Extract Useful Features?}
+\section{How Convolutional Neural Networks Process Image Data and Extract Useful Features?}
+\section{How Convolutional Neural Networks Process Image Data and Extract Useful Features?}
+\section{How Convolutional Neural Networks Process Image Data and Extract Useful Features?}
+\section{How Convolutional Neural Networks Process Image Data and Extract Useful Features?}
+\section{How Convolutional Neural Networks Process Image Data and Extract Useful Features?}
+\section{How Convolutional Neural Networks Process Image Data and</end>
+
+[Full Response]
+
+\section{How Convolutional Neural Networks Process Image Data and Extract Useful Features?}
+\section{How Convolutional Neural Networks Process Image Data and Extract Useful Features?}
+\section{How Convolutional Neural Networks Process Image Data and Extract Useful Features?}
+\section{How Convolutional Neural Networks Process Image Data and Extract Useful Features?}
+\section{How Convolutional Neural Networks Process Image Data and Extract Useful Features?}
+\section{How Convolutional Neural Networks Process Image Data and Extract Useful Features?}
+\section{How Convolutional Neural Networks Process Image Data and Extract Useful Features?}
+\section{How Convolutional Neural Networks Process Image Data and Extract Useful Features?}
+\section{How Convolutional Neural Networks Process Image Data and Extract Useful Features?}
+\section{How Convolutional Neural Networks Process Image Data and Extract Useful Features?}
+\section{How Convolutional Neural Networks Process Image Data and Extract Useful Features?}
+\section{How Convolutional Neural Networks Process Image Data and Extract Useful Features?}
+\section{How Convolutional Neural Networks Process Image Data and Extract Useful Features?}
+\section{How Convolutional Neural Networks Process Image Data and Extract Useful Features?}
+\section{How Convolutional Neural Networks Process Image Data and
+
+[Latency]
+             TTFT: 753.534 ms (tokenize 0.327542 ms)
+      Prompt Mode: 170.205 tok/s
+  Generative Mode: 5.74131 tok/s
+INFO: Hot swapping to 128t model...
+INFO: Done model hot swapping. (Time taken: 1.69853s)
+=========== Processing the 7-th input. ===========
+INFO: Num prompt tokens: 16
+
+[Prompt]
+Explain what a database index is and how it improves query performance in SQL.
+
+INFO: Done analyzing prompt in 0.751978s (170.218 tok/s)
+INFO: Hot swapping to 1t model...
+INFO: Done model hot swapping. (Time taken: 1.62325s)
+
+Response [Max Length = 250]:
+
+▁▁▁▁*▁▁▁A database index is an auxiliary piece of data that improves query performance.
+▁▁▁▁*▁▁▁It works by providing a shortcut or a lookup that improves query performance.
+▁▁▁▁*▁▁▁It works by providing a shortcut or a lookup that improves query performance.
+▁▁▁▁*▁▁▁It works by providing a shortcut or a lookup that improves query performance.
+▁▁▁▁*▁▁▁It works by providing a shortcut or a lookup that improves query performance.
+▁▁▁▁*▁▁▁It works by providing a shortcut or a lookup that improves query performance.
+▁▁▁▁*▁▁▁It works by providing a shortcut or a lookup that improves query performance.
+▁▁▁▁*▁▁▁It works by providing a shortcut or a lookup that improves query performance.
+▁▁▁▁*▁▁▁It works by providing a shortcut or a lookup that improves query performance.
+▁▁▁▁*▁▁▁It works by providing a shortcut or a lookup that improves query performance.
+▁▁▁▁*▁▁▁It works by providing a shortcut or a lookup that improves query performance.
+▁▁▁▁*▁▁▁It works by providing a shortcut or a lookup that improves query performance.
+▁▁▁▁*▁▁▁It works by providing a shortcut or a lookup that improves query performance.
+▁▁▁▁*▁▁▁It works by providing a shortcut or a lookup that improves query performance</end>
+
+[Full Response]
+
+▁▁▁▁*▁▁▁A database index is an auxiliary piece of data that improves query performance.
+▁▁▁▁*▁▁▁It works by providing a shortcut or a lookup that improves query performance.
+▁▁▁▁*▁▁▁It works by providing a shortcut or a lookup that improves query performance.
+▁▁▁▁*▁▁▁It works by providing a shortcut or a lookup that improves query performance.
+▁▁▁▁*▁▁▁It works by providing a shortcut or a lookup that improves query performance.
+▁▁▁▁*▁▁▁It works by providing a shortcut or a lookup that improves query performance.
+▁▁▁▁*▁▁▁It works by providing a shortcut or a lookup that improves query performance.
+▁▁▁▁*▁▁▁It works by providing a shortcut or a lookup that improves query performance.
+▁▁▁▁*▁▁▁It works by providing a shortcut or a lookup that improves query performance.
+▁▁▁▁*▁▁▁It works by providing a shortcut or a lookup that improves query performance.
+▁▁▁▁*▁▁▁It works by providing a shortcut or a lookup that improves query performance.
+▁▁▁▁*▁▁▁It works by providing a shortcut or a lookup that improves query performance.
+▁▁▁▁*▁▁▁It works by providing a shortcut or a lookup that improves query performance.
+▁▁▁▁*▁▁▁It works by providing a shortcut or a lookup that improves query performance
+
+[Latency]
+             TTFT: 753.446 ms (tokenize 0.313081 ms)
+      Prompt Mode: 170.218 tok/s
+  Generative Mode: 5.74033 tok/s
+INFO: Hot swapping to 128t model...
+INFO: Done model hot swapping. (Time taken: 1.61263s)
+=========== Processing the 8-th input. ===========
+INFO: Num prompt tokens: 17
+
+[Prompt]
+What are the advantages and disadvantages of a microservices architecture compared to a monolith?
+
+INFO: Done analyzing prompt in 0.753742s (169.819 tok/s)
+INFO: Hot swapping to 1t model...
+INFO: Done model hot swapping. (Time taken: 1.58543s)
+
+Response [Max Length = 250]:
+s| What are the advantages and disadvantages of a microservices architecture compared to a monolith?| What are the advantages and disadvantages of a microservices architecture compared to a monolith?| What are the advantages and disadvantages of a microservices architecture compared to a monolith?| What are the advantages and disadvantages of a microservices architecture compared to a monolith?| What are the advantages and disadvantages of a microservices architecture compared to a monolith?| What are the advantages and disadvantages of a microservices architecture compared to a monolith?| What are the advantages and disadvantages of a microservices architecture compared to a monolith?| What are the advantages and disadvantages of a microservices architecture compared to a monolith?| What are the advantages and disadvantages of a microservices architecture compared to a monolith?| What are the advantages and disadvantages of a microservices architecture compared to a monolith?| What are the advantages and disadvantages of a microservices architecture compared to a monolith?| What are the advantages and disadvantages of a microservices architecture compared to a monolith?| What are the advantages and disadvantages of a microservices architecture compared to a monolith?| What are the advantages and disadvantages of a microservices architecture compared to a monolith?| What are the advantages and disadvantages of a microservices architecture</end>
+
+[Full Response]
+s| What are the advantages and disadvantages of a microservices architecture compared to a monolith?| What are the advantages and disadvantages of a microservices architecture compared to a monolith?| What are the advantages and disadvantages of a microservices architecture compared to a monolith?| What are the advantages and disadvantages of a microservices architecture compared to a monolith?| What are the advantages and disadvantages of a microservices architecture compared to a monolith?| What are the advantages and disadvantages of a microservices architecture compared to a monolith?| What are the advantages and disadvantages of a microservices architecture compared to a monolith?| What are the advantages and disadvantages of a microservices architecture compared to a monolith?| What are the advantages and disadvantages of a microservices architecture compared to a monolith?| What are the advantages and disadvantages of a microservices architecture compared to a monolith?| What are the advantages and disadvantages of a microservices architecture compared to a monolith?| What are the advantages and disadvantages of a microservices architecture compared to a monolith?| What are the advantages and disadvantages of a microservices architecture compared to a monolith?| What are the advantages and disadvantages of a microservices architecture compared to a monolith?| What are the advantages and disadvantages of a microservices architecture
+
+[Latency]
+             TTFT: 755.236 ms (tokenize 0.343235 ms)
+      Prompt Mode: 169.819 tok/s
+  Generative Mode: 5.74282 tok/s
+INFO: Hot swapping to 128t model...
+INFO: Done model hot swapping. (Time taken: 1.71803s)
+=========== Processing the 9-th input. ===========
+INFO: Num prompt tokens: 17
+
+[Prompt]
+Describe the typical steps of the software development life cycle and the role of testing.
+
+INFO: Done analyzing prompt in 0.75511s (169.512 tok/s)
+INFO: Hot swapping to 1t model...
+INFO: Done model hot swapping. (Time taken: 1.55187s)
+
+Response [Max Length = 250]:
+
+
+The software development life cycle (SDC) is a recurring pattern of activities used to create and maintain software. It’s not an exact or rigid process, but rather a flexible one. Here's a description of the typical steps, along with the role of testing:
+
+**1. Planning & Requirements Gathering:**
+
+*▁▁▁**What:** This is the initial phase, where the overall goals of the software are defined.
+*▁▁▁**What:** The goals, objectives, and objectives of the software are determined.
+*▁▁▁**What:** This involves a detailed analysis of the requirements.
+*▁▁▁**What:** This includes a thorough analysis of the requirements.
+*▁▁▁**What:** This includes a detailed analysis of the requirements.
+*▁▁▁**What:** This includes a detailed analysis of the requirements.
+*▁▁▁**What:** This includes a detailed analysis of the requirements.
+*▁▁▁**What:** This includes a detailed analysis of the requirements.
+*▁▁▁**What:** This includes a detailed analysis of the requirements.
+*▁▁▁**What:** This includes a detailed analysis of the requirements.
+*▁▁▁**What:** This includes a detailed analysis of the requirements.
+*▁▁▁**What:** This includes a detailed</end>
+
+[Full Response]
+
+
+The software development life cycle (SDC) is a recurring pattern of activities used to create and maintain software. It’s not an exact or rigid process, but rather a flexible one. Here's a description of the typical steps, along with the role of testing:
+
+**1. Planning & Requirements Gathering:**
+
+*▁▁▁**What:** This is the initial phase, where the overall goals of the software are defined.
+*▁▁▁**What:** The goals, objectives, and objectives of the software are determined.
+*▁▁▁**What:** This involves a detailed analysis of the requirements.
+*▁▁▁**What:** This includes a thorough analysis of the requirements.
+*▁▁▁**What:** This includes a detailed analysis of the requirements.
+*▁▁▁**What:** This includes a detailed analysis of the requirements.
+*▁▁▁**What:** This includes a detailed analysis of the requirements.
+*▁▁▁**What:** This includes a detailed analysis of the requirements.
+*▁▁▁**What:** This includes a detailed analysis of the requirements.
+*▁▁▁**What:** This includes a detailed analysis of the requirements.
+*▁▁▁**What:** This includes a detailed analysis of the requirements.
+*▁▁▁**What:** This includes a detailed
+
+[Latency]
+             TTFT: 756.548 ms (tokenize 0.290927 ms)
+      Prompt Mode: 169.512 tok/s
+  Generative Mode: 5.733 tok/s
+INFO: Hot swapping to 128t model...
+INFO: Done model hot swapping. (Time taken: 1.61722s)
+
+[Average Performance among the given 10 prompts]
+      Prompt Mode: 170.888 tok/s
+  Generative Mode: 5.7503 tok/s

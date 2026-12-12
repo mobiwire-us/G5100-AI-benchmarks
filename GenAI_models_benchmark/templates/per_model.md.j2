@@ -1,0 +1,23 @@
+# {{ model.id }} — PR2 明细
+
+- 类别：{{ model.category }}
+- Runner：{{ model.runner }}{% if model.runner_source == 'package' %}（包内自带）{% endif %}
+- 已知问题：{{ model.known_issues | join('; ') if model.known_issues else '无' }}
+- Deviation：{{ deviations if deviations else '无' }}
+- not like-for-like：{{ 'YES' if model.not_like_for_like else 'NO' }}
+
+## 指标（3 轮正式测试）
+
+| 指标 | mean | min | max | MTK 发布值 | delta_pct |
+|---|---:|---:|---:|---:|---:|
+{% for m in metrics -%}
+| {{ m.name }} | {{ m.mean }} | {{ m.min }} | {{ m.max }} | {{ m.published }} | {{ m.delta }} |
+{% endfor %}
+
+## 答案一致性
+
+{{ consistency }}
+
+## 原始日志
+
+`data/raw/pr2/{{ model.id }}/run0_warmup|run1|run2|run3/`

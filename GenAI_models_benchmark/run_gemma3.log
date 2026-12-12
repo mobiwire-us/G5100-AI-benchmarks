@@ -1,0 +1,41 @@
+=== [gemma3-1b] deploy 03:52:06 ===
+deploying gemma3-1b (parallel=4) ...
+{"id": "gemma3-1b", "remote_dir": "/usr/share/llm/gemma3-1b", "dry_run": false, "parallel": 4, "deviations_applied": {"tokenizer_removed": 62}, "files": 16, "bytes_uploaded": 1627927367, "files_skipped": 0}
+=== [gemma3-1b] run 03:56:12 ===
+[gemma3-1b] performance mode: OK {'/sys/devices/system/cpu/cpufreq/policy0/scaling_governor': 'performance', '/sys/devices/system/cpu/cpufreq/policy6/scaling_governor': 'performance'}
+run gemma3-1b/run0_warmup ...
+WARN gemma3-1b/run0_warmup exit=-1
+run gemma3-1b/run1 ...
+WARN gemma3-1b/run1 exit=-1
+run gemma3-1b/run2 ...
+WARN gemma3-1b/run2 exit=-1
+run gemma3-1b/run3 ...
+WARN gemma3-1b/run3 exit=-1
+run gemma3-1b/dev_gemma3_fix ...
+=== [gemma3-1b] cleanup 03:58:02 ===
+=== [gemma3-4b] deploy 03:58:02 ===
+deploying gemma3-4b (parallel=4) ...
+{"id": "gemma3-4b", "remote_dir": "/usr/share/llm/gemma3-4b", "dry_run": false, "parallel": 4, "deviations_applied": {"yaml_fixed": true}, "files": 16, "bytes_uploaded": 5272217339, "files_skipped": 0}
+=== [gemma3-4b] run 04:08:39 ===
+paramiko.buffered_pipe.PipeTimeout
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/media/wilson/E2B4018AB4016281/AI_Models/GenAI Models/GenAIBenchmark/scripts/run_benchmark.py", line 160, in <module>
+    sys.exit(main())
+  File "/media/wilson/E2B4018AB4016281/AI_Models/GenAI Models/GenAIBenchmark/scripts/run_benchmark.py", line 141, in main
+    meta = run_one(client, m, run, "record", False)
+  File "/media/wilson/E2B4018AB4016281/AI_Models/GenAI Models/GenAIBenchmark/scripts/run_benchmark.py", line 66, in run_one
+    rc, stdout, stderr = exec_cmd(client, cmd, timeout=int(env.get("TIMEOUT_SEC", 420)))
+  File "/media/wilson/E2B4018AB4016281/AI_Models/GenAI Models/GenAIBenchmark/scripts/board_common.py", line 87, in exec_cmd
+    out = stdout.read().decode("utf-8", "replace")
+  File "/home/wilson/.local/lib/python3.10/site-packages/paramiko/file.py", line 184, in read
+    new_data = self._read(self._DEFAULT_BUFSIZE)
+  File "/home/wilson/.local/lib/python3.10/site-packages/paramiko/channel.py", line 1359, in _read
+    return self.channel.recv(size)
+  File "/home/wilson/.local/lib/python3.10/site-packages/paramiko/channel.py", line 699, in recv
+    raise socket.timeout()
+TimeoutError
+=== [gemma3-4b] cleanup 04:15:42 ===
+=== GEMMA3 DONE 04:15:42 ===

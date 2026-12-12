@@ -1,0 +1,18 @@
+{
+  "model": "qwen3vl-2b",
+  "run": "run2",
+  "variant": "record",
+  "command": "mllm_llava /usr/share/llm/qwen3vl-2b/config-yocto_qwen3vl-2b.yaml -i /usr/share/llm/qwen3vl-2b/sample_prompt.txt -im /usr/share/llm/qwen3vl-2b/demo.jpeg --preformatter Qwen3VLNoInput -m 128",
+  "monitor": {
+    "samples": 0,
+    "file": "/media/wilson/E2B4018AB4016281/AI_Models/GenAI Models/GenAIBenchmark/data/raw/pr2/qwen3vl-2b/run2/monitor.jsonl"
+  },
+  "exit_code": 0,
+  "start_utc": "2026-12-07T11:10:09.728135+00:00",
+  "end_utc": "2026-12-07T11:10:20.803785+00:00",
+  "wall_sec": 11.07565,
+  "answers": [
+    "这是一张充满温情和人与宠物间情感的图片。画面中，一位女士和一只狗（看起来像一只拉布拉多犬）在海边的沙滩上，她们都坐在沙地上，共同面对着海面。女士穿着一件格子衬衫，而狗则穿着一件蓝色的背带。她们的双手都伸向对方，似乎在进行一个互动，而她们的视线都朝向对方。背景是海面和天空，天空是橙色的，而海面是白色的。整个画面充满了温暖和宁静的氛围。</eos></end>\n\n\n[Full Prompt]\n<|im_start|>user\n<|vision_start|><image><|vision_end|>请描述下这张图片<|im_end|>\n<|im_start|>assistant\n\n\n[Full Response]\n这是一张充满温情和人与宠物间情感的图片。画面中，一位女士和一只狗（看起来像一只拉布拉多犬）在海边的沙滩上，她们都坐在沙地上，共同面对着海面。女士穿着一件格子衬衫，而狗则穿着一件蓝色的背带。她们的双手都伸向对方，似乎在进行一个互动，而她们的视线都朝向对方。背景是海面和天空，天空是橙色的，而海面是白色的。整个画面充满了温暖和宁静的氛围。"
+  ],
+  "answers_sha256": "0f90d77c1e38409acdaac80a9550d1892e9fe6caa0c3c190b38aa423b5543846"
+}

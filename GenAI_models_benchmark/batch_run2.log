@@ -1,0 +1,25 @@
+=== BATCH2 START 00:56:25 UTC ===
+=== [qwen3-4b] deploy 00:56:25 ===
+deploying qwen3-4b (parallel=4) ...
+Traceback (most recent call last):
+  File "/media/wilson/E2B4018AB4016281/AI_Models/GenAI Models/GenAIBenchmark/scripts/deploy_board.py", line 211, in <module>
+    sys.exit(main())
+  File "/media/wilson/E2B4018AB4016281/AI_Models/GenAI Models/GenAIBenchmark/scripts/deploy_board.py", line 201, in main
+    res = deploy_one(client, m, parallel=args.parallel)
+  File "/media/wilson/E2B4018AB4016281/AI_Models/GenAI Models/GenAIBenchmark/scripts/deploy_board.py", line 132, in deploy_one
+    staging, pairs = stage_model(model, Path(td))
+  File "/media/wilson/E2B4018AB4016281/AI_Models/GenAI Models/GenAIBenchmark/scripts/deploy_board.py", line 75, in stage_model
+    out.write(chunk)
+OSError: [Errno 28] No space left on device
+DEPLOY FAIL qwen3-4b
+=== [qwen3-8b] deploy 01:01:47 ===
+deploying qwen3-8b (parallel=4) ...
+{"id": "qwen3-8b", "remote_dir": "/usr/share/llm/qwen3-8b", "dry_run": false, "parallel": 4, "files": 17, "bytes_uploaded": 8858462729, "files_skipped": 0}
+=== [qwen3-8b] run 01:19:36 ===
+[qwen3-8b] performance mode: OK {'/sys/devices/system/cpu/cpufreq/policy0/scaling_governor': 'performance', '/sys/devices/system/cpu/cpufreq/policy6/scaling_governor': 'performance'}
+run qwen3-8b/run0_warmup ...
+run qwen3-8b/run1 ...
+run qwen3-8b/run2 ...
+run qwen3-8b/run3 ...
+=== [qwen3-8b] cleanup 02:19:34 ===
+=== BATCH2 DONE 02:19:34 UTC ===

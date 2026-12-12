@@ -1,0 +1,36 @@
+INFO: Initializing audio-MLLM runtime...
+INFO: Successfully loaded libneuronusdk_runtime.mtk.so!
+INFO: Loading audio encoder DLA: /usr/share/llm/qwen3-asr-0.6b/encoder/qwen3-asr-0.6b-dq8w-shaped_encoder_0.dla
+INFO: Init done in 0.347712s
+INFO: Initialized HuggingFace tokenizer.
+INFO: Vocab size: 151705
+INFO: Loading WAV: /usr/share/llm/qwen3-asr-0.6b/400.wav
+INFO: WAV: rate=16000 ch=1 samples=148800
+INFO: Mel: n_mel=128 n_len=3000 valid_frames=930
+INFO: validFrames=930  audioTokens=121
+INFO: Prompt tokens: 136
+
+[Prompt]
+<|im_start|>system
+<|im_end|>
+<|im_start|>user
+<|audio_start|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_pad|><|audio_end|><|im_end|>
+<|im_start|>assistant
+
+
+INFO: Rotary embedding. (Time taken: 0.00296575s)
+INFO: Running audio encoder...
+INFO: Audio encoder done in 0.407203s
+INFO: Prompt done: 136 tokens in 1.0577s (128.581 tok/s)
+INFO: Hot swap done in 0.0360738s
+
+Response [Max = 200]:
+language English<asr_text>Everywhere that slave morality gains the ascendancy, language shows a tendency to approximate the significations of the word good and stupid.</eos></end>
+
+[Full Response]
+language English<asr_text>Everywhere that slave morality gains the ascendancy, language shows a tendency to approximate the significations of the word good and stupid.
+
+[Latency]
+             TTFT: 1144.2 ms (prefill incl. audio encoder 1057.7 ms)
+      Prompt Mode: 128.581 tok/s
+  Generative Mode: 7.698 tok/s (129.904 ms/inference_pass)

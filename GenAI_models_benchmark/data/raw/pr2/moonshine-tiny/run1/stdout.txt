@@ -1,0 +1,12 @@
+[INFO] ===== Moonshine ASR DLA pipeline =====
+[INFO] Loaded embed_weights.bin and vocab.bin
+[INFO] Loaded encoder.dla (1 in / 1 out), decoder_init.dla (4/25), decoder.dla (30/13)
+[INFO] Audio: 4.08713 s (65394 samples @ 16000 Hz)
+[INFO] Chunk 1/3  [0s - 2s] ... 
+  [ENC_OUT first20] -0.017029 -0.182617 -0.039734 0.330566 -0.359375 0.165771 -0.041931 0.439453 -0.232422 0.204102 -0.084045 -0.192017 0.259766 -0.048767 -0.111755 0.055176 0.223511 -0.366211 0.345215 0.171631
+  ... -> 'It was the best of time.'
+[INFO] Chunk 2/3  [2.000000s - 4.000000s] ... -> 'Once it was the worst of times.'
+
+============================================================
+Transcription: It was the best of time. Once it was the worst of times.
+============================================================

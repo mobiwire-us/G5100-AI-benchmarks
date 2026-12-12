@@ -1,0 +1,58 @@
+INFO: Using yaml config file: /usr/share/llm/gemma4-e2b/config-yocto_np8-gemma4-e2b.yaml
+INFO: Reading prompt from file: /usr/share/llm/gemma4-e2b/prompts/sample_prompt-introduction.txt
+INFO: Begin LLaVA model init...
+Done Parsing YAML
+INFO: Successfully loaded libneuronusdk_runtime.mtk.so!
+INFO: Done LLaVA init. (Time taken: 0.561552s)
+INFO: Initialized SentencePiece tokenizer.
+INFO: Vocab size: 262144
+=========== Processing the 0-th input. ===========
+INFO: Preformatted prompt with 'Gemma4NoInput'
+INFO: Add bos token 
+INFO: Gemma4 image preprocessing takes: 0.0337798s
+INFO: Done Gemma4 vision encoder inference in: 1.22654s
+INFO: Done analyzing prompt (Total 289 tokens) in 1.70317s (225.462 tok/s)
+INFO: Hot swapping to 1t model...
+INFO: Done model hot swapping. (Time taken: 0.0405903s)
+
+Response [Max Length = 512]:
+This is a bright, outdoor photograph, likely taken at a beach or sandy area, with a warm, bright sunlight creating a strong lens flare or haze in the background.
+
+**Key elements in the image:**
+
+*   **Subjects:** The main focus is a person with long, dark, curly hair, sitting on the sand and interacting with a dog. The person is wearing a plaid or checkered shirt. The dog is a light-colored (perhaps cream or beige) breed, sitting next to the person.
+*   **Setting:** The ground is covered in white or light-colored sand. In the background, there is the ocean or sea, visible as a lighter, somewhat blurred area where the water meets the horizon. The bright sunlight suggests it is either early morning or late afternoon (golden hour).
+*   **Mood/Lighting:** The lighting is very bright, with intense sunlight creating a bright, slightly washed-out effect, especially in the background. The overall mood is relaxed, happy, and summery.
+
+**In summary, the image captures a peaceful moment between a person and their dog on a sunny beach.**</eos></end>
+
+
+[Full Prompt]
+<|turn>user
+<|vision_start|><image><|vision_end|>Describe this image.
+<turn|>
+<|turn>model
+
+
+[Full Response]
+This is a bright, outdoor photograph, likely taken at a beach or sandy area, with a warm, bright sunlight creating a strong lens flare or haze in the background.
+
+**Key elements in the image:**
+
+*   **Subjects:** The main focus is a person with long, dark, curly hair, sitting on the sand and interacting with a dog. The person is wearing a plaid or checkered shirt. The dog is a light-colored (perhaps cream or beige) breed, sitting next to the person.
+*   **Setting:** The ground is covered in white or light-colored sand. In the background, there is the ocean or sea, visible as a lighter, somewhat blurred area where the water meets the horizon. The bright sunlight suggests it is either early morning or late afternoon (golden hour).
+*   **Mood/Lighting:** The lighting is very bright, with intense sunlight creating a bright, slightly washed-out effect, especially in the background. The overall mood is relaxed, happy, and summery.
+
+**In summary, the image captures a peaceful moment between a person and their dog on a sunny beach.**
+
+[Latency]
+             TTFT: 2930.42 ms (vision 1226.54 ms, tokenize 0.275233 ms)
+      Prompt Mode: 225.462 tok/s
+      Prompt Mode (incl. vision): 131.071 tok/s
+  Generative Mode: 11.2949 tok/s
+INFO: Hot swapping to 128t model...
+INFO: Done model hot swapping. (Time taken: 0.000919007s)
+
+[Average Performance among the given 1 prompts]
+      Prompt Mode: 225.462 tok/s
+  Generative Mode: 11.2949 tok/s

@@ -1,0 +1,88 @@
+[llm_sdk][1] Using yaml config file: /usr/share/llm/qwen3-0.6b/config-yocto_np8-qwen3-0.6b.yaml
+[llm_sdk][1] Reading prompt from file: /usr/share/llm/qwen3-0.6b/prompts/sample_prompt-introduction.txt
+[llm_sdk][1] Reading prompt from file: /usr/share/llm/qwen3-0.6b/prompts/p01.txt
+[llm_sdk][1] Reading prompt from file: /usr/share/llm/qwen3-0.6b/prompts/p02.txt
+[llm_sdk][1] Reading prompt from file: /usr/share/llm/qwen3-0.6b/prompts/p03.txt
+[llm_sdk][1] Reading prompt from file: /usr/share/llm/qwen3-0.6b/prompts/p04.txt
+[llm_sdk][1] Reading prompt from file: /usr/share/llm/qwen3-0.6b/prompts/p05.txt
+[llm_sdk][1] Reading prompt from file: /usr/share/llm/qwen3-0.6b/prompts/p06.txt
+[llm_sdk][1] Reading prompt from file: /usr/share/llm/qwen3-0.6b/prompts/p07.txt
+[llm_sdk][1] Reading prompt from file: /usr/share/llm/qwen3-0.6b/prompts/p08.txt
+[llm_sdk][1] Reading prompt from file: /usr/share/llm/qwen3-0.6b/prompts/p09.txt
+[llm_sdk][1] Begin model init...
+WARN: Failed to load libneuron_runtime.so, trying libneuronusdk_runtime.mtk.so...
+[neuron_runtime_library_init][2] Failed to load libneuron_runtime.so, trying libneuronusdk_runtime.mtk.so...
+[neuron_runtime_library_init][1] Successfully loaded libneuronusdk_runtime.mtk.so!
+[llm_sdk][1] Done model init. (Time taken: 0.268049s)
+[llm_sdk][1] Initialized HuggingFace tokenizer.
+[llm_sdk][1] Vocab size: 151669
+[llm_sdk][1] Preformatted prompt with 'Qwen3NoInput'
+[llm_sdk][1] Num prompt tokens: 14
+[llm_sdk][1] Done analyzing prompt in 0.251566s (508.814 tok/s)
+[llm_sdk][1] Hot swapping to 1t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.145963s)
+[llm_sdk][1] Hot swapping to 128t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.161611s)
+[llm_sdk][1] Preformatted prompt with 'Qwen3NoInput'
+[llm_sdk][1] Num prompt tokens: 24
+[llm_sdk][1] Done analyzing prompt in 0.251549s (508.847 tok/s)
+[llm_sdk][1] Hot swapping to 1t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.144721s)
+[llm_sdk][1] Hot swapping to 128t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.161486s)
+[llm_sdk][1] Preformatted prompt with 'Qwen3NoInput'
+[llm_sdk][1] Num prompt tokens: 26
+[llm_sdk][1] Done analyzing prompt in 0.252129s (507.677 tok/s)
+[llm_sdk][1] Hot swapping to 1t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.154627s)
+[llm_sdk][1] Hot swapping to 128t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.162509s)
+[llm_sdk][1] Preformatted prompt with 'Qwen3NoInput'
+[llm_sdk][1] Num prompt tokens: 24
+[llm_sdk][1] Done analyzing prompt in 0.251245s (509.462 tok/s)
+[llm_sdk][1] Hot swapping to 1t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.158093s)
+[llm_sdk][1] Hot swapping to 128t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.149884s)
+[llm_sdk][1] Preformatted prompt with 'Qwen3NoInput'
+[llm_sdk][1] Num prompt tokens: 27
+[llm_sdk][1] Done analyzing prompt in 0.251717s (508.507 tok/s)
+[llm_sdk][1] Hot swapping to 1t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.144804s)
+[llm_sdk][1] Hot swapping to 128t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.161027s)
+[llm_sdk][1] Preformatted prompt with 'Qwen3NoInput'
+[llm_sdk][1] Num prompt tokens: 26
+[llm_sdk][1] Done analyzing prompt in 0.252103s (507.728 tok/s)
+[llm_sdk][1] Hot swapping to 1t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.144966s)
+[llm_sdk][1] Hot swapping to 128t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.162027s)
+[llm_sdk][1] Preformatted prompt with 'Qwen3NoInput'
+[llm_sdk][1] Num prompt tokens: 25
+[llm_sdk][1] Done analyzing prompt in 0.250971s (510.019 tok/s)
+[llm_sdk][1] Hot swapping to 1t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.14511s)
+[llm_sdk][1] Hot swapping to 128t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.161903s)
+[llm_sdk][1] Preformatted prompt with 'Qwen3NoInput'
+[llm_sdk][1] Num prompt tokens: 26
+[llm_sdk][1] Done analyzing prompt in 0.251284s (509.384 tok/s)
+[llm_sdk][1] Hot swapping to 1t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.144347s)
+[llm_sdk][1] Hot swapping to 128t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.161409s)
+[llm_sdk][1] Preformatted prompt with 'Qwen3NoInput'
+[llm_sdk][1] Num prompt tokens: 27
+[llm_sdk][1] Done analyzing prompt in 0.252419s (507.092 tok/s)
+[llm_sdk][1] Hot swapping to 1t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.157427s)
+[llm_sdk][1] Hot swapping to 128t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.162636s)
+[llm_sdk][1] Preformatted prompt with 'Qwen3NoInput'
+[llm_sdk][1] Num prompt tokens: 26
+[llm_sdk][1] Done analyzing prompt in 0.252097s (507.74 tok/s)
+[llm_sdk][1] Hot swapping to 1t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.155556s)
+[llm_sdk][1] Hot swapping to 128t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.166538s)

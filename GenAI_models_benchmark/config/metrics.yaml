@@ -1,0 +1,27 @@
+thresholds:
+  delta_pct_abs_max: 5.0
+  warmup_runs: 1
+  measured_runs: 3
+  cold_start_n: 1
+
+metrics:
+  - {id: A1,  name: "Decode", unit: tok/s, source: runner, aggregate: [mean, minmax]}
+  - {id: A2,  name: "Prefill real tokens", unit: tok/s, source: runner, aggregate: [mean, minmax]}
+  - {id: A3,  name: "Prefill Prompt Mode", unit: tok/s, source: runner, aggregate: [mean, minmax], vlm_variant: "incl. vision"}
+  - {id: A4,  name: "ViT / image encode", unit: ms, source: runner, aggregate: [mean, minmax]}
+  - {id: A5,  name: "TTFT runner-reported", unit: ms, source: runner}
+  - {id: A6,  name: "TTFT wall-clock", unit: ms, source: harness, variants: [per_prompt, process_warm, process_cold]}
+  - {id: A7,  name: "Observed time per answer", unit: s, source: harness}
+  - {id: A8,  name: "Init / prefill-to-decode swap", unit: s, source: harness}
+  - {id: A9,  name: "CPU avg/peak", unit: "%", source: monitor}
+  - {id: A10, name: "GPU", unit: "%", source: monitor}
+  - {id: A11, name: "NPU busy proxy", unit: "%", source: monitor}
+  - {id: A12, name: "MemAvailable drop / runner peak RSS", unit: MiB, source: monitor}
+  - {id: A13, name: "Package size", unit: MB, source: filesystem}
+  - {id: A16, name: "SoC temp avg/max", unit: degC, source: monitor}
+  - {id: A17, name: "Output correctness / artefacts", unit: text, source: runner}
+  - {id: B1,  name: "Audio encoder", unit: ms, source: runner}
+  - {id: B2,  name: "Real-time factor", unit: ratio, source: harness}
+  - {id: B3,  name: "WER", unit: ratio, source: harness}
+
+note: "PR2 single image; no pr2_vs_v26.0 column. delta_pct is measured vs MTK published values."

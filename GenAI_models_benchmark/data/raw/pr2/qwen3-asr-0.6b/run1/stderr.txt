@@ -1,0 +1,18 @@
+[llm_sdk][1] Initializing audio-MLLM runtime...
+WARN: Failed to load libneuron_runtime.so, trying libneuronusdk_runtime.mtk.so...
+[neuron_runtime_library_init][2] Failed to load libneuron_runtime.so, trying libneuronusdk_runtime.mtk.so...
+[neuron_runtime_library_init][1] Successfully loaded libneuronusdk_runtime.mtk.so!
+[llm_sdk][1] Loading audio encoder DLA: /usr/share/llm/qwen3-asr-0.6b/encoder/qwen3-asr-0.6b-dq8w-shaped_encoder_0.dla
+[llm_sdk][1] Init done in 0.439728s
+[llm_sdk][1] Initialized HuggingFace tokenizer.
+[llm_sdk][1] Vocab size: 151705
+[llm_sdk][1] Loading WAV: /usr/share/llm/qwen3-asr-0.6b/400.wav
+[llm_sdk][1] WAV: rate=16000 ch=1 samples=148800
+[llm_sdk][1] Mel: n_mel=128 n_len=3000 valid_frames=930
+[llm_sdk][1] validFrames=930  audioTokens=121
+[llm_sdk][1] Prompt tokens: 136
+[llm_sdk][1] Rotary embedding. (Time taken: 0.00295051s)
+[llm_sdk][1] Running audio encoder...
+[llm_sdk][1] Audio encoder done in 0.406463s
+[llm_sdk][1] Prompt done: 136 tokens in 1.05783s (128.565 tok/s)
+[llm_sdk][1] Hot swap done in 0.0360366s

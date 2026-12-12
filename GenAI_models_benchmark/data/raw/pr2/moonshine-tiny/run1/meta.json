@@ -1,0 +1,18 @@
+{
+  "model": "moonshine-tiny",
+  "run": "run1",
+  "variant": "record",
+  "command": "MODELS=/usr/share/llm/moonshine-tiny asr_cmdline_tool moonshine --wav /usr/share/llm/moonshine-tiny/test_audio_16k.wav",
+  "monitor": {
+    "samples": 0,
+    "file": "/media/wilson/E2B4018AB4016281/AI_Models/GenAI Models/GenAIBenchmark/data/raw/pr2/moonshine-tiny/run1/monitor.jsonl"
+  },
+  "exit_code": 0,
+  "start_utc": "2026-12-07T13:02:50.164246+00:00",
+  "end_utc": "2026-12-07T13:02:50.417737+00:00",
+  "wall_sec": 0.253491,
+  "answers": [
+    "It was the best of time. Once it was the worst of times."
+  ],
+  "answers_sha256": "6b1225a5f29fc47949ff8ad6af855f3c5a312037aceed40d4bf2999062bf59e1"
+}

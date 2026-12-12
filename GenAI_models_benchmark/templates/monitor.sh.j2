@@ -1,0 +1,27 @@
+#!/bin/sh
+# Lightweight board-side sampler; appends one JSON line per sample.
+OUT="{{ out_file }}"
+STOP="{{ stop_file }}"
+HZ={{ hz }}
+PERIOD=$(awk "BEGIN {printf \"%.4f\", 1/$HZ}")
+: > "$OUT"
+PREV_TOTAL=0
+PREV_IDLE=0
+while [ ! -f "$STOP" ]; do
+  TS=$(date +%s.%N)
+  read -r U N S I W IW Q IQ SI SIQ < /proc/stat
+  TOTAL=$((U+N+S+I+W+IW+Q+IQ+SI+SIQ))
+  IDLE=$((I+IQ))
+  DT=$((TOTAL-PREV_TOTAL)); DI=$((IDLE-PREV_IDLE))
+  if [ "$DT" -gt 0 ]; then
+    CPU=$(awk "BEGIN {printf \"%.2f\", 100*(1-$DI/$DT)}")
+  else
+    CPU=0
+  fi
+  PREV_TOTAL=$TOTAL; PREV_IDLE=$IDLE
+  MEMAVAIL=$(awk '/^MemAvailable:/{print $2}' /proc/meminfo 2>/dev/null)
+  TEMP=$(cat {{ temp_path }} 2>/dev/null)
+  printf '{"ts":%s,"cpu_pct":%s,"memavailable_kb":%s,"soc_temp_mc":%s}\n' \
+    "$TS" "$CPU" "${MEMAVAIL:-0}" "${TEMP:-0}" >> "$OUT"
+  sleep "$PERIOD"
+done

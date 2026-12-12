@@ -1,0 +1,18 @@
+[llm_sdk][1] Using yaml config file: /usr/share/llm/gemma4-e2b/config-yocto_np8-gemma4-e2b.yaml
+[llm_sdk][1] Reading prompt from file: /usr/share/llm/gemma4-e2b/prompts/sample_prompt-introduction.txt
+[llm_sdk][1] Begin LLaVA model init...
+WARN: Failed to load libneuron_runtime.so, trying libneuronusdk_runtime.mtk.so...
+[neuron_runtime_library_init][2] Failed to load libneuron_runtime.so, trying libneuronusdk_runtime.mtk.so...
+[neuron_runtime_library_init][1] Successfully loaded libneuronusdk_runtime.mtk.so!
+[llm_sdk][1] Done LLaVA init. (Time taken: 0.605732s)
+[llm_sdk][1] Initialized SentencePiece tokenizer.
+[llm_sdk][1] Vocab size: 262144
+[llm_sdk][1] Preformatted prompt with 'Gemma4NoInput'
+[llm_sdk][1] Add bos token 
+[llm_sdk][1] Gemma4 image preprocessing takes: 0.0418406s
+[llm_sdk][1] Done Gemma4 vision encoder inference in: 1.23069s
+[llm_sdk][1] Done analyzing prompt (Total 289 tokens) in 1.70934s (224.648 tok/s)
+[llm_sdk][1] Hot swapping to 1t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.0405098s)
+[llm_sdk][1] Hot swapping to 128t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.000753698s)

@@ -1,0 +1,78 @@
+[llm_sdk][1] Using yaml config file: /usr/share/llm/gemma3-1b/config-yocto_gemma3_1b.yaml
+[llm_sdk][1] Reading prompt from file: /usr/share/llm/gemma3-1b/prompts/sample_prompt-introduction.txt
+[llm_sdk][1] Reading prompt from file: /usr/share/llm/gemma3-1b/prompts/p01.txt
+[llm_sdk][1] Reading prompt from file: /usr/share/llm/gemma3-1b/prompts/p02.txt
+[llm_sdk][1] Reading prompt from file: /usr/share/llm/gemma3-1b/prompts/p03.txt
+[llm_sdk][1] Reading prompt from file: /usr/share/llm/gemma3-1b/prompts/p04.txt
+[llm_sdk][1] Reading prompt from file: /usr/share/llm/gemma3-1b/prompts/p05.txt
+[llm_sdk][1] Reading prompt from file: /usr/share/llm/gemma3-1b/prompts/p06.txt
+[llm_sdk][1] Reading prompt from file: /usr/share/llm/gemma3-1b/prompts/p07.txt
+[llm_sdk][1] Reading prompt from file: /usr/share/llm/gemma3-1b/prompts/p08.txt
+[llm_sdk][1] Reading prompt from file: /usr/share/llm/gemma3-1b/prompts/p09.txt
+[llm_sdk][1] Begin model init...
+WARN: Failed to load libneuron_runtime.so, trying libneuronusdk_runtime.mtk.so...
+[neuron_runtime_library_init][2] Failed to load libneuron_runtime.so, trying libneuronusdk_runtime.mtk.so...
+[neuron_runtime_library_init][1] Successfully loaded libneuronusdk_runtime.mtk.so!
+[llm_sdk][1] Done model init. (Time taken: 0.387497s)
+[llm_sdk][1] Initialized SentencePiece tokenizer.
+[llm_sdk][1] Vocab size: 262145
+[llm_sdk][1] Num prompt tokens: 5
+[llm_sdk][1] Done analyzing prompt in 0.225355s (567.993 tok/s)
+[llm_sdk][1] Hot swapping to 1t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.248163s)
+[llm_sdk][1] Hot swapping to 128t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.256385s)
+[llm_sdk][1] Num prompt tokens: 15
+[llm_sdk][1] Done analyzing prompt in 0.223776s (572.002 tok/s)
+[llm_sdk][1] Hot swapping to 1t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.260498s)
+[llm_sdk][1] Hot swapping to 128t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.264535s)
+[llm_sdk][1] Num prompt tokens: 16
+[llm_sdk][1] Done analyzing prompt in 0.221995s (576.589 tok/s)
+[llm_sdk][1] Hot swapping to 1t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.248081s)
+[llm_sdk][1] Hot swapping to 128t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.248082s)
+[llm_sdk][1] Num prompt tokens: 15
+[llm_sdk][1] Done analyzing prompt in 0.220398s (580.767 tok/s)
+[llm_sdk][1] Hot swapping to 1t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.23598s)
+[llm_sdk][1] Hot swapping to 128t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.236861s)
+[llm_sdk][1] Num prompt tokens: 17
+[llm_sdk][1] Done analyzing prompt in 0.229454s (557.846 tok/s)
+[llm_sdk][1] Hot swapping to 1t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.233716s)
+[llm_sdk][1] Hot swapping to 128t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.239483s)
+[llm_sdk][1] Num prompt tokens: 15
+[llm_sdk][1] Done analyzing prompt in 0.229393s (557.994 tok/s)
+[llm_sdk][1] Hot swapping to 1t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.235272s)
+[llm_sdk][1] Hot swapping to 128t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.237547s)
+[llm_sdk][1] Num prompt tokens: 15
+[llm_sdk][1] Done analyzing prompt in 0.229646s (557.38 tok/s)
+[llm_sdk][1] Hot swapping to 1t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.232512s)
+[llm_sdk][1] Hot swapping to 128t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.236903s)
+[llm_sdk][1] Num prompt tokens: 16
+[llm_sdk][1] Done analyzing prompt in 0.229515s (557.697 tok/s)
+[llm_sdk][1] Hot swapping to 1t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.23335s)
+[llm_sdk][1] Hot swapping to 128t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.24331s)
+[llm_sdk][1] Num prompt tokens: 17
+[llm_sdk][1] Done analyzing prompt in 0.229449s (557.858 tok/s)
+[llm_sdk][1] Hot swapping to 1t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.260377s)
+[llm_sdk][1] Hot swapping to 128t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.226139s)
+[llm_sdk][1] Num prompt tokens: 17
+[llm_sdk][1] Done analyzing prompt in 0.229394s (557.991 tok/s)
+[llm_sdk][1] Hot swapping to 1t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.238339s)
+[llm_sdk][1] Hot swapping to 128t model...
+[llm_sdk][1] Done model hot swapping. (Time taken: 0.226334s)
