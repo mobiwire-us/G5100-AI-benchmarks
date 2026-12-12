@@ -1,13 +1,14 @@
 # AOI Review on Genio 720 — Deployment
 
-Board-side deployment assets for the AOI Review demo on MediaTek Genio 720. Everything here is
-needed to run inference on the NPU; the application code and images live in
-[`../AOIReview_WebDemo/`](../AOIReview_WebDemo/).
+Board-side deployment bundle for the AOI Review demo on MediaTek Genio 720. It ships the execution
+provider, a copy of the application entry point and a self-check script; model weights and gallery
+images stay in [`../AOIReview_WebDemo/`](../AOIReview_WebDemo/) so they are stored once.
 
 ## Contents
 
 | File | Description |
 | --- | --- |
+| `app.py` | Application entry point, identical to `../AOIReview_WebDemo/app.py` |
 | `lib/libonnxruntime_providers_neuropilot.so` | NeuroPilot execution provider (aarch64) |
 | `lib/libneuron_op_capability.so` | Neuron opset capability library, required by the EP |
 | `packages/onnxruntime-ep-neuropilot-v0.4.0-linux-aarch64.tar.gz` | Upstream release, for traceability |
@@ -16,6 +17,13 @@ needed to run inference on the NPU; the application code and images live in
 
 The two libraries are the exact contents of the v0.4.0 release archives, unpacked and committed so
 the board can be provisioned without network access.
+
+`app.py` here is a deployment convenience copy. [`../AOIReview_WebDemo/app.py`](../AOIReview_WebDemo/app.py)
+is the single source of truth — after changing that file, refresh this copy:
+
+```bash
+cp ../AOIReview_WebDemo/app.py .
+```
 
 ## Execution Provider Version
 
@@ -50,7 +58,7 @@ Deploy to `/opt/aoi-review` and keep the relative structure intact — `app.py` 
 
 ```
 /opt/aoi-review/
-├── app.py                          # from AOIReview_WebDemo/
+├── app.py                          # from this directory (identical to AOIReview_WebDemo/app.py)
 ├── gallery.csv                     # from AOIReview_WebDemo/
 ├── gallery_images/                 # from AOIReview_WebDemo/gallery_images/
 │   ├── OK/
@@ -69,14 +77,16 @@ libraries **must** be placed in that exact `lib/` subdirectory. The EP loads
 
 ## Image Deployment
 
-Images are not stored twice. On the board they are copied from the application directory:
+Images are not stored twice. Assemble the board directory from both directories:
 
 ```bash
 # from a repo checkout, on the host
-scp -r AOIReview_WebDemo root@<board-ip>:/opt/aoi-review/
-
-# add the EP libraries
+ssh root@<board-ip> 'mkdir -p /opt/aoi-review'
+scp AOIReview_Genio720_Deploy/app.py root@<board-ip>:/opt/aoi-review/
 scp -r AOIReview_Genio720_Deploy/lib root@<board-ip>:/opt/aoi-review/
+scp AOIReview_WebDemo/gallery.csv AOIReview_WebDemo/model.onnx AOIReview_WebDemo/model.onnx.data \
+    AOIReview_WebDemo/logo.png root@<board-ip>:/opt/aoi-review/
+scp -r AOIReview_WebDemo/gallery_images root@<board-ip>:/opt/aoi-review/
 ```
 
 `gallery.csv` contains relative paths (`gallery_images/OK/xxx.jpg`), so as long as
