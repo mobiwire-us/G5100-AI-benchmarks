@@ -38,6 +38,9 @@ describes the exact `/opt/aoi-review/` layout on the board.
 See [`AOIReview_WebDemo/README.md`](AOIReview_WebDemo/README.md) and
 [`AOIReview_Genio720_Deploy/README.md`](AOIReview_Genio720_Deploy/README.md) for details.
 
+The training image archive (`Rawdata/AOI_Review_train_images.tar.xz`, 8603 labelled crops) is
+documented in [`Docs/AOI_Review_Training_Images.md`](Docs/AOI_Review_Training_Images.md).
+
 ## Local Development
 
 Node.js 20 or later is required.
