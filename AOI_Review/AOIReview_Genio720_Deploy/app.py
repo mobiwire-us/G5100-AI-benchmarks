@@ -269,7 +269,7 @@ html[data-theme="mobi"] .card .verdict{text-shadow:none}
 .mtab.active{color:var(--accent);border-color:var(--accent)}
 .mpane{display:none}
 .mpane.active{display:block}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:14px;padding:18px;flex:1;min-height:0;transition:opacity .12s}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:14px;padding:0 18px 18px;flex:1;min-height:0;transition:opacity .12s}
 .grid.fading{opacity:.3}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px;display:flex;flex-direction:column;min-height:0;animation:fadeIn .2s ease;position:relative;overflow:hidden}
 .card.ng{border-color:var(--ng-border);box-shadow:inset 0 0 38px rgba(163,95,90,.16),inset 0 0 8px rgba(163,95,90,.26)}
