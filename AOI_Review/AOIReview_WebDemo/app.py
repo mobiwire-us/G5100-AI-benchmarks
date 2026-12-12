@@ -159,15 +159,22 @@ def get_system_info():
     # 内存
     mem = psutil.virtual_memory()
 
-    # 温度
-    temps = []
-    for tz in Path("/sys/class/thermal").glob("thermal_zone*/temp"):
+    # 温度：逐个 thermal zone 读取内核暴露的真实传感器值
+    temps, temp_zones = [], []
+    for tz in sorted(Path("/sys/class/thermal").glob("thermal_zone*/temp")):
         try:
             t = int(tz.read_text().strip()) / 1000.0
-            if 20 < t < 120:
-                temps.append(t)
+        except Exception:
+            continue
+        if not (20 < t < 120):
+            continue
+        ztype = ""
+        try:
+            ztype = (tz.parent / "type").read_text().strip()
         except Exception:
             pass
+        temps.append(t)
+        temp_zones.append({"name": tz.parent.name, "type": ztype, "c": round(t, 1)})
 
     # GPU/NPU（Genio 720 上尝试读取，读不到返回 None）
     gpu_usage, npu_usage, gpu_freq, npu_freq = None, None, None, None
@@ -184,12 +191,14 @@ def get_system_info():
     return {
         "cpu_percent": round(cpu_percent, 1),
         "cpu_freq_mhz": round(cpu_freq_avg, 0),
+        "core_freqs": [int(round(f)) for f in cpu_freqs],
         "cpu_cores": psutil.cpu_count(),
         "mem_percent": round(mem.percent, 1),
         "mem_used_gb": round(mem.used / 1024**3, 2),
         "mem_total_gb": round(mem.total / 1024**3, 2),
         "temp_c": round(max(temps), 1) if temps else None,
         "temp_all": [round(t, 1) for t in temps[:4]],
+        "temp_zones": temp_zones,
         "gpu_percent": gpu_usage,
         "gpu_freq_mhz": gpu_freq,
         "npu_percent": npu_usage,
@@ -496,11 +505,13 @@ function updateSys(){
   document.getElementById('cpuBar').style.width=d.cpu_percent+'%';
   document.getElementById('freqVal').textContent=d.cpu_freq_mhz?d.cpu_freq_mhz+'M':'--';
   document.getElementById('tempVal').textContent=d.temp_c?d.temp_c+'°C':'--';
+  document.getElementById('tempVal').title=(d.temp_zones||[]).map(z=>`${z.type||z.name}: ${z.c}°C`).join(' | ')||'no thermal zone';
   document.getElementById('memVal').textContent=d.mem_percent+'%';
   document.getElementById('totalInf').textContent=d.total_inferences;
   document.getElementById('avgMs').textContent=d.avg_infer_ms+' ms';
   const u=d.uptime_s;document.getElementById('uptime').textContent=String(Math.floor(u/60)).padStart(2,'0')+':'+String(u%60).padStart(2,'0');
-  document.getElementById('coreFreqs').innerHTML=Array.from({length:Math.min(d.cpu_cores,8)},(_,i)=>`CORE${i}: ${d.cpu_freq_mhz?Math.round(d.cpu_freq_mhz*(0.85+0.3*Math.random())):'--'} `).join(' · ');
+  const cf=d.core_freqs||[];
+  document.getElementById('coreFreqs').innerHTML=cf.length?cf.slice(0,8).map((f,i)=>`CORE${i}: ${f} `).join(' · '):'--';
  });
 }
 setInterval(updateSys,1500);updateSys();load(0);
