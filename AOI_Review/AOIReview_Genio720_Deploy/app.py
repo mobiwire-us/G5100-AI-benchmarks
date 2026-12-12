@@ -193,7 +193,6 @@ def get_system_info():
     return {
         "cpu_percent": round(cpu_percent, 1),
         "cpu_freq_mhz": round(cpu_freq_avg, 0),
-        "core_freqs": [int(round(f)) for f in cpu_freqs],
         "cpu_cores": psutil.cpu_count(),
         "mem_percent": round(mem.percent, 1),
         "mem_used_gb": round(mem.used / 1024**3, 2),
@@ -384,10 +383,6 @@ button:disabled{opacity:.35;cursor:not-allowed}
 <div class="metric"><span data-i18n="pageOK">本页真OK</span><span class="val" style="color:var(--ok)" id="pgOk">--</span></div>
 <div class="metric"><span data-i18n="agree">预测一致率</span><span class="val" id="pgAgree">--</span></div>
 </div>
-<div class="panel">
-<h3 data-i18n="coreFreq">CPU 核心频率 (MHz)</h3>
-<div id="coreFreqs" style="font-size:10px;color:var(--muted);line-height:1.6" data-i18n="collecting">采集中…</div>
-</div>
 </div>
 </div>
 <footer class="footer">
@@ -400,7 +395,7 @@ const I18N={
  zh:{title:'SMT AOI 复判系统',running:'系统运行中',prev:'上一页',next:'下一页',hint:'← → 键翻页 · 每次翻页实时模型推理 · 双击图片重新推理',dblHint:'双击重新推理',
   platform:'平台状态 · Genio 720',cpuUse:'CPU 占用',cpuFreq:'CPU 频率',temp:'芯片温度',memUse:'内存占用',
   aiEngine:'AI 推理引擎',provider:'Execution Provider',infMode:'推理模式',threshold:'判定阈值',totalInf:'累计推理',avgMs:'平均耗时/张',
-  model:'模型',coreFreq:'CPU 核心频率 (MHz)',collecting:'采集中…',page:'第 {p} / {n} 页',inferring:' · 推理中',
+  model:'模型',page:'第 {p} / {n} 页',inferring:' · 推理中',
   truth:'真值',conf:'置信',confH:'高',confM:'中',confL:'低',trueNG:'真NG',
   tabMetric:'版本 · 指标',tabStruct:'内部结构',modelVersion:'版本',trainedAt:'训练日期',trainSamples:'训练样本',valAuc:'验证 AUC',defaultThr:'默认阈值',framework:'训练框架',datasetName:'数据集',runtimeEnv:'运行时环境 · On-Device',ortVer:'ONNX Runtime',epVer:'NeuroPilot EP',provList:'Providers',neuronRt:'Neuron Runtime',soc:'SoC',archInfo:'架构',osVer:'系统',epOk:'已注册',epMissing:'未注册',neuronYes:'已安装',neuronNo:'未检测到',modelInfo:'模型内部信息',architecture:'网络结构',params:'参数量',layers:'层数',inputShape:'输入',outputShape:'输出',
   modelSize:'模型大小',opset:'ONNX Opset',inferCount:'推理节点数',clsStat:'分类统计（本页）',pageNG:'本页真NG',pageOK:'本页真OK',agree:'预测一致率',
@@ -408,7 +403,7 @@ const I18N={
  en:{title:'SMT AOI Review System',running:'System Online',prev:'Prev',next:'Next',hint:'← → arrow keys · Real-time inference per page · double-click to re-infer',dblHint:'Double-click to re-infer',
   platform:'Platform Status · Genio 720',cpuUse:'CPU Usage',cpuFreq:'CPU Freq',temp:'Chip Temp',memUse:'Memory',
   aiEngine:'AI Inference Engine',provider:'Execution Provider',infMode:'Inference Mode',threshold:'Threshold',totalInf:'Total Inferences',avgMs:'Avg ms/img',
-  model:'Model',coreFreq:'CPU Core Frequency (MHz)',collecting:'Collecting…',page:'Page {p} / {n}',inferring:' · Inferring',
+  model:'Model',page:'Page {p} / {n}',inferring:' · Inferring',
   truth:'GT',conf:'Conf',confH:'High',confM:'Med',confL:'Low',trueNG:'True NG',
   tabMetric:'Version · Metrics',tabStruct:'Structure',modelVersion:'Version',trainedAt:'Trained',trainSamples:'Train Samples',valAuc:'Val AUC',defaultThr:'Default Thresh',framework:'Framework',datasetName:'Dataset',runtimeEnv:'Runtime · On-Device',ortVer:'ONNX Runtime',epVer:'NeuroPilot EP',provList:'Providers',neuronRt:'Neuron Runtime',soc:'SoC',archInfo:'Arch',osVer:'OS',epOk:'registered',epMissing:'not registered',neuronYes:'installed',neuronNo:'not found',modelInfo:'Model Internals',architecture:'Architecture',params:'Parameters',layers:'Layers',inputShape:'Input',outputShape:'Output',
   modelSize:'Model Size',opset:'ONNX Opset',inferCount:'Graph Nodes',clsStat:'Page Statistics',pageNG:'True NG',pageOK:'True OK',agree:'Agreement',
@@ -545,8 +540,6 @@ function updateSys(){
   document.getElementById('totalInf').textContent=d.total_inferences;
   document.getElementById('avgMs').textContent=d.avg_infer_ms+' ms';
   const u=d.uptime_s;document.getElementById('uptime').textContent=String(Math.floor(u/60)).padStart(2,'0')+':'+String(u%60).padStart(2,'0');
-  const cf=d.core_freqs||[];
-  document.getElementById('coreFreqs').innerHTML=cf.length?cf.slice(0,8).map((f,i)=>`CORE${i}: ${f} `).join(' · '):'--';
  });
 }
 setInterval(updateSys,1500);updateSys();load(0);
