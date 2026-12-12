@@ -108,11 +108,11 @@ File naming follows the source AOI machine:
   the single-image latency (typically 2–3× the per-image cost of a batch of 9)
 - Page-level statistics: NG / OK counts, agreement rate, defect type
 - Decision threshold is configurable (`--threshold`, default `0.2`) and shown in the AI panel
-- Right panel is split into Platform / Engine / Model / Stats tabs so it never needs vertical scrolling
 - Runtime panel: ONNX Runtime version, EP registration state and version, the provider list actually
   in use, Neuron runtime presence, SoC, architecture and OS
-- Model tab shows the version, training date, training sample count, validation AUC, default
-  threshold and framework, read from the ONNX `metadata_props`
+- The model panel has two inner tabs (Version & Metrics / Structure). The metrics tab reads version,
+  training date, sample count, validation AUC, default threshold and framework from the ONNX
+  `metadata_props`
 - Live platform panel: CPU usage and frequency, chip temperature, memory, uptime, inference count
 - Keyboard navigation: `←` / `→` to flip pages
 - Auto-play with configurable interval
