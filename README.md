@@ -12,31 +12,35 @@ G5100-AI-benchmarks/
 ├── Website/                       # Frontend source code (Vue 3 + Vite)
 ├── Rawdata/                       # Raw benchmark logs and test data
 ├── Docs/                          # Related documentation
-├── AOIReview_WebDemo/             # SMT AOI review web demo (Flask + ResNet18 ONNX)
-└── AOIReview_Genio720_Deploy/     # Genio 720 NPU deployment assets (NeuroPilot EP)
+├── GenAI_models_benchmark/        # GenAI model benchmarks per platform
+│   └── Genio720/                  # Runner, config, raw runs and reports
+└── AOI_Review/                    # SMT AOI review demo
+    ├── AOIReview_WebDemo/         # Flask demo + ResNet18 ONNX model + gallery images
+    └── AOIReview_Genio720_Deploy/ # NeuroPilot EP libraries and board-side guide
 ```
 
 The `.gitkeep` files in `Rawdata/` and `Docs/` are placeholders and can be replaced with real files.
 
 ## AOI Review Demo
 
-`AOIReview_WebDemo/` is a runnable demo: a ResNet18 classifier re-judges SMT component crops
-reported as NG by the AOI machine, shown in a 9-up web grid with live Genio 720 telemetry. It ships
-with the model (43 MB external weights) and 723 gallery images.
+`AOI_Review/AOIReview_WebDemo/` is a runnable demo: a ResNet18 classifier re-judges SMT component
+crops reported as NG by the AOI machine, shown in a 9-up web grid with live Genio 720 telemetry. It
+ships with the model (43 MB external weights) and 723 gallery images.
 
 ```bash
-cd AOIReview_WebDemo
+cd AOI_Review/AOIReview_WebDemo
 pip install flask numpy pillow onnxruntime
 python3 app.py --port 8080
 ```
 
-`AOIReview_Genio720_Deploy/` contains the NeuroPilot execution provider libraries (v0.4.0,
+`AOI_Review/AOIReview_Genio720_Deploy/` contains the NeuroPilot execution provider libraries (v0.4.0,
 `linux-aarch64`) and a board-side self-check script. Images are committed only in
 `AOIReview_WebDemo/gallery_images/` and are resolved relative to `app.py`; the deploy guide
 describes the exact `/opt/aoi-review/` layout on the board.
 
-See [`AOIReview_WebDemo/README.md`](AOIReview_WebDemo/README.md) and
-[`AOIReview_Genio720_Deploy/README.md`](AOIReview_Genio720_Deploy/README.md) for details.
+See [`AOI_Review/AOIReview_WebDemo/README.md`](AOI_Review/AOIReview_WebDemo/README.md) and
+[`AOI_Review/AOIReview_Genio720_Deploy/README.md`](AOI_Review/AOIReview_Genio720_Deploy/README.md)
+for details.
 
 The training image archive (`Rawdata/AOI_Review_train_images.tar.xz`, 8603 labelled crops) is
 documented in [`Docs/AOI_Review_Training_Images.md`](Docs/AOI_Review_Training_Images.md).

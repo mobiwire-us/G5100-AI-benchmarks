@@ -1,7 +1,7 @@
 # AOI Review — Training Image Archive
 
-The archive `Rawdata/AOI_Review_train_images.tar.xz` contains the labelled component crops used to
-train the ResNet18 OK/NG classifier shipped in [`../AOIReview_WebDemo/`](../AOIReview_WebDemo/).
+The archive `../Rawdata/AOI_Review_train_images.tar.xz` contains the labelled component crops used to
+train the ResNet18 OK/NG classifier shipped in [`../AOI_Review/AOIReview_WebDemo/`](../AOI_Review/AOIReview_WebDemo/).
 
 ## Download and Extract
 
@@ -84,7 +84,7 @@ fully fresh evaluation, at the cost of comparability.
 | Architecture | ResNet18, 2-class head |
 | Input | Resize 256 → CenterCrop 224, ImageNet normalization |
 | Output | `1×2` logits (OK / NG) |
-| Weights | [`../AOIReview_WebDemo/model.onnx`](../AOIReview_WebDemo/model.onnx) + `.data` |
+| Weights | [`../AOI_Review/AOIReview_WebDemo/model.onnx`](../AOI_Review/AOIReview_WebDemo/model.onnx) + `.data` |
 
 Indicative scores on a held-out board split: AUC 0.9837, precision 0.9218, recall 0.9344, F1 0.9281.
 These are internal numbers on the same distribution, not an independent benchmark.
@@ -102,5 +102,5 @@ These are internal numbers on the same distribution, not an independent benchmar
 
 ## Related
 
-- [`../AOIReview_WebDemo/README.md`](../AOIReview_WebDemo/README.md) — demo application
-- [`../AOIReview_Genio720_Deploy/README.md`](../AOIReview_Genio720_Deploy/README.md) — NPU deployment
+- [`../AOI_Review/AOIReview_WebDemo/README.md`](../AOI_Review/AOIReview_WebDemo/README.md) — demo application
+- [`../AOI_Review/AOIReview_Genio720_Deploy/README.md`](../AOI_Review/AOIReview_Genio720_Deploy/README.md) — NPU deployment
