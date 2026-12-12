@@ -1,0 +1,144 @@
+# AOI Review on Genio 720 — Deployment
+
+Board-side deployment assets for the AOI Review demo on MediaTek Genio 720. Everything here is
+needed to run inference on the NPU; the application code and images live in
+[`../AOIReview_WebDemo/`](../AOIReview_WebDemo/).
+
+## Contents
+
+| File | Description |
+| --- | --- |
+| `lib/libonnxruntime_providers_neuropilot.so` | NeuroPilot execution provider (aarch64) |
+| `lib/libneuron_op_capability.so` | Neuron opset capability library, required by the EP |
+| `packages/onnxruntime-ep-neuropilot-v0.4.0-linux-aarch64.tar.gz` | Upstream release, for traceability |
+| `packages/libneuron-op-capability-v0.4.0-linux-aarch64.tar.gz` | Upstream release, for traceability |
+| `verify_npu.py` | Board-side self-check: EP registration and NPU inference |
+
+The two libraries are the exact contents of the v0.4.0 release archives, unpacked and committed so
+the board can be provisioned without network access.
+
+## Execution Provider Version
+
+| Item | Value |
+| --- | --- |
+| EP version | v0.4.0 |
+| Architecture | `linux-aarch64` |
+| Upstream | <https://github.com/onnxruntime/onnxruntime-ep-neuropilot/releases/tag/v0.4.0> |
+
+Changes in v0.4.0 that matter for this deployment:
+
+- EP registration now **fails** when the Neuron runtime is missing instead of silently degrading
+- Additional ViT depth model support
+- Float16 builder op support
+- Fixed EPContext memory use and loading
+
+## Prerequisites
+
+1. Genio 720 board with the Neuron runtime installed (`libneuronrt`, `/usr/lib/libneuron*`).
+2. Python 3.9+ with `onnxruntime` 1.20 or newer.
+3. `onnxruntime` Python package — the EP is a plugin, the base wheel must match the ONNX Runtime
+   ABI (1.20+ works with this EP build).
+
+```bash
+python3 -c "import onnxruntime as ort; print(ort.__version__)"
+```
+
+## Board Layout
+
+Deploy to `/opt/aoi-review` and keep the relative structure intact — `app.py` resolves
+`gallery.csv` and `gallery_images/` relative to its own directory.
+
+```
+/opt/aoi-review/
+├── app.py                          # from AOIReview_WebDemo/
+├── gallery.csv                     # from AOIReview_WebDemo/
+├── gallery_images/                 # from AOIReview_WebDemo/gallery_images/
+│   ├── OK/
+│   └── NG/
+├── model.onnx                      # from AOIReview_WebDemo/
+├── model.onnx.data                 # from AOIReview_WebDemo/
+├── logo.png                        # from AOIReview_WebDemo/
+└── lib/                            # from AOIReview_Genio720_Deploy/lib/
+    ├── libonnxruntime_providers_neuropilot.so
+    └── libneuron_op_capability.so
+```
+
+`app.py` looks for the EP at `<app_dir>/lib/libonnxruntime_providers_neuropilot.so`, so the two
+libraries **must** be placed in that exact `lib/` subdirectory. The EP loads
+`libneuron_op_capability.so` from the same directory.
+
+## Image Deployment
+
+Images are not stored twice. On the board they are copied from the application directory:
+
+```bash
+# from a repo checkout, on the host
+scp -r AOIReview_WebDemo root@<board-ip>:/opt/aoi-review/
+
+# add the EP libraries
+scp -r AOIReview_Genio720_Deploy/lib root@<board-ip>:/opt/aoi-review/
+```
+
+`gallery.csv` contains relative paths (`gallery_images/OK/xxx.jpg`), so as long as
+`/opt/aoi-review/gallery_images/` exists next to `app.py` the gallery loads with no code change.
+To serve a different image set, replace `gallery_images/` and `gallery.csv` together and keep the
+same relative paths.
+
+## Install and Verify
+
+```bash
+cd /opt/aoi-review
+
+# 1. self-check: EP registration + one forward pass
+python3 verify_npu.py
+
+# 2. run the demo with NPU, falling back to CPU if the EP fails
+python3 app.py --port 8080 --ep neuropilot
+```
+
+`verify_npu.py` prints whether the NeuroPilot provider was registered, which providers the session
+actually uses, and the output shape of a single batch. If registration fails it prints the reason
+and exits non-zero.
+
+## Running as a Service
+
+```ini
+# /etc/systemd/system/aoi-review.service
+[Unit]
+Description=AOI Review Web Demo
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/aoi-review
+ExecStart=/usr/bin/python3 app.py --port 8080 --ep neuropilot
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```bash
+systemctl daemon-reload
+systemctl enable --now aoi-review
+```
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `[app] NeuroPilot EP 注册失败，回退 CPU` | Neuron runtime missing, or EP libraries not in `lib/` | Install the Neuron runtime, verify `lib/` contents |
+| `libneuron_op_capability.so could not be loaded` | Capability library missing beside the EP | Copy both files from `lib/` |
+| `npu=False` in the app log | EP registered but session rejected it | Check that the model ops are supported by the NPU |
+| `InvalidProtobuf` / opset errors | `model.onnx` and `model.onnx.data` separated | Keep both files in the same directory |
+
+The EP is strict about ABI: on a mismatch, registration fails rather than degrading, which is why
+the app wraps registration in a try/except and reports the effective providers.
+
+## Version History
+
+| EP version | Date | Notes |
+| --- | --- | --- |
+| v0.4.0 | 2026-12-01 | Current. Fails fast on missing runtime, ViT depth support, FP16 builder |
+| v0.3.1 | 2026-11-16 | |
+| v0.3.0 | 2026-11-03 | Previously deployed |

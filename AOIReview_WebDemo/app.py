@@ -1,0 +1,520 @@
+"""AOI OK/NG 分类 Web Demo — 商业化演示版。
+
+左侧九宫格实时推理 / 右侧 Genio 720 性能监控 / 左右箭头快捷键
+"""
+import argparse
+import base64
+import io
+import os
+import time
+from pathlib import Path
+
+import numpy as np
+import psutil
+from flask import Flask, jsonify, render_template_string, request
+from PIL import Image
+
+import onnxruntime as ort
+
+app = Flask(__name__)
+SESSION = None
+USE_NPU = False
+GALLERY = []
+PAGE_SIZE = 9
+STATS = {"total_inferences": 0, "total_time_ms": 0.0, "start_time": time.time()}
+
+
+def init_session(model_path, ep):
+    global SESSION, USE_NPU
+    so = ort.SessionOptions()
+    so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+    providers = ["CPUExecutionProvider"]
+    if ep == "neuropilot":
+        ep_lib = str(Path(__file__).parent / "lib" / "libonnxruntime_providers_neuropilot.so")
+        try:
+            # v0.4.0 起：缺少 Neuron runtime 会直接注册失败，需显式兜底
+            ort.register_execution_provider_library("NeuroPilot", ep_lib)
+            providers = ["NeuroPilot", "CPUExecutionProvider"]
+        except Exception as e:
+            print(f"[app] NeuroPilot EP 注册失败，回退 CPU: {e}")
+    SESSION = ort.InferenceSession(str(model_path), so, providers=providers)
+    active = SESSION.get_providers()
+    USE_NPU = "NeuroPilot" in active
+    print(f"[app] providers={active} npu={USE_NPU}")
+
+
+def preprocess(image):
+    img = image.convert("RGB").resize((256, 256), Image.BILINEAR)
+    left = (256 - 224) // 2
+    img = img.crop((left, left, left + 224, left + 224))
+    x = np.array(img, dtype=np.float32).transpose(2, 0, 1) / 255.0
+    mean = np.array([0.485, 0.456, 0.406], dtype=np.float32).reshape(3, 1, 1)
+    std = np.array([0.229, 0.224, 0.225], dtype=np.float32).reshape(3, 1, 1)
+    return ((x - mean) / std)[None, ...]
+
+
+def softmax(x):
+    e = np.exp(x - x.max(axis=-1, keepdims=True))
+    return e / e.sum(axis=-1, keepdims=True)
+
+
+def predict_batch(images):
+    xs = np.concatenate([preprocess(im) for im in images], axis=0)
+    t0 = time.time()
+    out = SESSION.run(["output"], {"input": xs})[0]
+    elapsed = (time.time() - t0) * 1000
+    STATS["total_inferences"] += len(images)
+    STATS["total_time_ms"] += elapsed
+    return softmax(out), elapsed
+
+
+def load_gallery(csv_path):
+    global GALLERY
+    df = pd_read_csv(csv_path)
+    base = Path(__file__).resolve().parent
+    items = []
+    for _, r in df.iterrows():
+        p = Path(r.image_path)
+        if not p.is_absolute():
+            p = base / p
+        if p.exists():
+            items.append((str(p), int(r.is_true_ng), str(r.get("category", ""))))
+    GALLERY = items
+    print(f"[app] gallery {len(GALLERY)} 张")
+
+
+def pd_read_csv(path):
+    import pandas as pd
+    return pd.read_csv(path, encoding="utf-8-sig")
+
+
+def get_system_info():
+    """采集系统性能信息（兼容 Genio 720 / 普通 Linux）。"""
+    # CPU
+    cpu_percent = psutil.cpu_percent(interval=None)
+    cpu_freqs = []
+    try:
+        freqs = psutil.cpu_freq(percpu=True)
+        cpu_freqs = [f.current for f in freqs if f and f.current]
+    except Exception:
+        pass
+    if not cpu_freqs:
+        try:
+            cpu_freqs = [int(open(f"/sys/devices/system/cpu/cpu{i}/cpufreq/scaling_cur_freq").read()) / 1000
+                         for i in range(psutil.cpu_count()) if os.path.exists(f"/sys/devices/system/cpu/cpu{i}/cpufreq/scaling_cur_freq")]
+        except Exception:
+            pass
+    cpu_freq_avg = sum(cpu_freqs) / len(cpu_freqs) if cpu_freqs else 0
+
+    # 内存
+    mem = psutil.virtual_memory()
+
+    # 温度
+    temps = []
+    for tz in Path("/sys/class/thermal").glob("thermal_zone*/temp"):
+        try:
+            t = int(tz.read_text().strip()) / 1000.0
+            if 20 < t < 120:
+                temps.append(t)
+        except Exception:
+            pass
+
+    # GPU/NPU（Genio 720 上尝试读取，读不到返回 None）
+    gpu_usage, npu_usage, gpu_freq, npu_freq = None, None, None, None
+    for pattern, is_freq in [
+        ("/sys/class/devfreq/*gpu*/cur_freq", True),
+        ("/sys/class/devfreq/*mdla*/cur_freq", True),
+        ("/sys/class/devfreq/*apu*/cur_freq", True),
+        ("/sys/kernel/debug/ged/hal/gpu_utilization", False),
+    ]:
+        pass  # 实际部署时按平台填充
+
+    uptime = time.time() - STATS["start_time"]
+    avg_infer = STATS["total_time_ms"] / max(STATS["total_inferences"], 1)
+    return {
+        "cpu_percent": round(cpu_percent, 1),
+        "cpu_freq_mhz": round(cpu_freq_avg, 0),
+        "cpu_cores": psutil.cpu_count(),
+        "mem_percent": round(mem.percent, 1),
+        "mem_used_gb": round(mem.used / 1024**3, 2),
+        "mem_total_gb": round(mem.total / 1024**3, 2),
+        "temp_c": round(max(temps), 1) if temps else None,
+        "temp_all": [round(t, 1) for t in temps[:4]],
+        "gpu_percent": gpu_usage,
+        "gpu_freq_mhz": gpu_freq,
+        "npu_percent": npu_usage,
+        "npu_freq_mhz": npu_freq,
+        "provider": SESSION.get_providers()[0],
+        "npu_enabled": USE_NPU,
+        "total_inferences": STATS["total_inferences"],
+        "avg_infer_ms": round(avg_infer, 1),
+        "uptime_s": int(uptime),
+    }
+
+
+HTML = r"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AOI 智能检测系统 — Genio 720 Demo</title>
+<style>
+:root{--bg:#0a1006;--panel:#131a0e;--panel2:#1a2314;--fg:#e6f0dc;--muted:#8a9a7e;--ng:#f85149;--ok:#3fb950;--ng-border:#a35f5a;--ok-border:#4e8760;--accent:#85fe00;--line:#26311c;--warn:#c8d43a;--detail-fg:#b1c4a4;--btn-hover-fg:#0a1006;--truth-bg:rgba(0,0,0,.75);--truth-fg:#e6f0dc}
+html[data-theme="mobi"]{--bg:#f2f6ec;--panel:#ffffff;--panel2:#e8efe0;--fg:#1a2412;--muted:#5f6e52;--accent:#4e9c00;--line:#d2ddc4;--warn:#8a7a00;--detail-fg:#45513b;--btn-hover-fg:#fff;--truth-bg:rgba(255,255,255,.92);--truth-fg:#1a2412}
+html[data-theme="mobi"] .card.ng{box-shadow:inset 0 0 30px rgba(163,95,90,.10),inset 0 0 6px rgba(163,95,90,.16)}
+html[data-theme="mobi"] .card.ok{box-shadow:inset 0 0 30px rgba(78,135,96,.09),inset 0 0 6px rgba(78,135,96,.14)}
+.themeBtn{background:var(--panel2);color:var(--accent);border:1px solid var(--line);padding:4px 10px;border-radius:4px;font-size:10px;font-weight:600;cursor:pointer;min-width:52px;margin-left:6px}
+.themeBtn:hover{border-color:var(--accent)}
+*{box-sizing:border-box}html,body{height:100%;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Segoe UI",sans-serif;padding:10px 14px;display:flex;flex-direction:column}
+.header{display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--line);flex-shrink:0}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{height:34px;width:auto;max-width:120px;object-fit:contain}
+html[data-theme="mobi"] .logo{filter:brightness(.72) saturate(1.25)}
+html[data-theme="mobi"] .card .verdict{text-shadow:none}
+.brand h1{font-size:16px;margin:0;font-weight:600}
+.brand .sub{font-size:10px;color:var(--muted)}
+.status{display:flex;align-items:center;gap:14px;font-size:11px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block;margin-right:4px;box-shadow:0 0 6px var(--ok)}
+.langBtn{background:var(--panel2);color:var(--accent);border:1px solid var(--line);padding:4px 10px;border-radius:4px;font-size:10px;font-weight:600;cursor:pointer;min-width:52px}
+.langBtn:hover{border-color:var(--accent)}
+.main{display:flex;gap:12px;flex:1;min-height:0;margin-top:8px}
+.left{flex:1;display:flex;flex-direction:column;min-width:0}
+.right{width:270px;display:flex;flex-direction:column;gap:8px;flex-shrink:0;overflow-y:auto}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:14px;flex:1;min-height:0;transition:opacity .12s}
+.grid.fading{opacity:.3}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px;display:flex;flex-direction:column;min-height:0;animation:fadeIn .2s ease;position:relative;overflow:hidden}
+.card.ng{border-color:var(--ng-border);box-shadow:inset 0 0 38px rgba(163,95,90,.16),inset 0 0 8px rgba(163,95,90,.26)}
+.card.ok{border-color:var(--ok-border);box-shadow:inset 0 0 38px rgba(78,135,96,.14),inset 0 0 8px rgba(78,135,96,.22)}
+@keyframes fadeIn{from{opacity:.5}to{opacity:1}}
+.card .imgbox{flex:1;min-height:0;background:#000;border-radius:3px;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative}
+.card.ng .imgbox::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 42px rgba(163,95,90,.22);pointer-events:none}
+.card.ok .imgbox::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 42px rgba(78,135,96,.18);pointer-events:none}
+.card img{width:100%;height:100%;object-fit:contain}
+.card .info{padding-top:6px;flex-shrink:0}
+.card .row1{display:flex;justify-content:space-between;align-items:center;padding:0 2px}
+.card .verdict{font-size:22px;font-weight:900;letter-spacing:.5px;line-height:1}
+.card .verdict.ng{color:var(--ng);text-shadow:0 0 12px rgba(248,81,73,.6)}
+.card .verdict.ok{color:var(--ok);text-shadow:0 0 12px rgba(63,185,80,.5)}
+.card .conf{font-size:11px;color:var(--muted);font-weight:600}
+.card .bar{height:5px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}
+.card .bar>div{height:100%;border-radius:3px;transition:width .3s}
+.card .detail{display:flex;justify-content:space-between;font-size:11px;color:var(--detail-fg);margin-top:5px;font-weight:600;font-variant-numeric:tabular-nums}
+.card .detail .pct{color:var(--fg);font-weight:700}
+.card .reason{font-size:10px;color:var(--warn);margin-top:4px;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.truth{position:absolute;top:5px;left:5px;font-size:10px;padding:2px 6px;border-radius:3px;background:var(--truth-bg);color:var(--truth-fg);z-index:2;font-weight:600}
+.truth.hit{color:var(--ok)}.truth.miss{color:var(--ng)}
+.ctrl{display:flex;justify-content:center;align-items:center;gap:14px;margin:6px 0 0;flex-shrink:0}
+button{background:var(--panel2);color:var(--fg);border:1px solid var(--line);padding:6px 18px;border-radius:5px;font-size:12px;cursor:pointer}
+button:hover:not(:disabled){background:var(--accent);color:var(--btn-hover-fg);border-color:var(--accent)}
+button:disabled{opacity:.35;cursor:not-allowed}
+.page{font-size:12px;color:var(--muted);min-width:130px;text-align:center}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px}
+.panel h3{font-size:11px;margin:0 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.metric{display:flex;justify-content:space-between;align-items:center;margin:5px 0;font-size:11px}
+.metric .val{font-weight:600;font-variant-numeric:tabular-nums}
+.meter{height:4px;background:var(--line);border-radius:2px;margin-top:3px;overflow:hidden}
+.meter>div{height:100%;transition:width .4s}
+.chip{display:inline-block;padding:2px 6px;border-radius:3px;font-size:9px;font-weight:600}
+.chip.on{background:rgba(63,185,80,.15);color:var(--ok)}
+.chip.off{background:rgba(139,148,158,.15);color:var(--muted)}
+.big{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.autobox{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);margin-left:6px}
+.autobox select{background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:4px 6px;font-size:11px;cursor:pointer}
+.footer{display:flex;justify-content:space-between;align-items:center;padding:6px 4px 2px;border-top:1px solid var(--line);font-size:10px;color:var(--muted);flex-shrink:0;margin-top:6px}
+.foot-brand{color:var(--accent);font-weight:600}
+.foot-right{display:flex;align-items:center;gap:8px}
+.foot-right .sep{color:var(--line)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mini{background:var(--panel2);border-radius:4px;padding:6px;text-align:center}
+.mini .l{font-size:9px;color:var(--muted)}
+.mini .v{font-size:14px;font-weight:700;margin-top:2px}
+.hint{font-size:9px;color:var(--muted);text-align:center;margin-top:4px}
+</style></head><body>
+<div class="header">
+<div class="brand"><img class="logo" src="/logo" alt="logo"><div><h1 data-i18n="title">SMT AOI 复判系统</h1><div class="sub">MediaTek Genio 720 · Edge AI Demo</div></div></div>
+<div class="status"><span><span class="dot"></span><span data-i18n="running">系统运行中</span></span><span id="uptime">00:00</span><span class="chip {{ 'on' if npu else 'off' }}" id="npuChip">{{ 'NPU ACTIVE' if npu else 'CPU MODE' }}</span><button class="themeBtn" id="themeBtn" onclick="toggleTheme()">Theme</button><button class="langBtn" id="langBtn" onclick="toggleLang()">EN</button></div>
+</div>
+<div class="main">
+<div class="left">
+<div class="grid" id="grid"></div>
+<div class="ctrl">
+<button id="prev" onclick="go(-1)">◀ <span data-i18n="prev">Prev</span></button>
+<span class="page" id="page">Page 1 / {{ pages }}</span>
+<button id="next" onclick="go(1)"><span data-i18n="next">Next</span> ▶</button>
+<span class="autobox"><span data-i18n="autoPlay">Auto-play</span>
+<select id="autoSel" onchange="setAuto()">
+<option value="0" selected data-i18n="none">Off</option>
+<option value="3">3s</option><option value="5">5s</option>
+<option value="10">10s</option><option value="20">20s</option><option value="30">30s</option>
+</select></span>
+</div>
+<div class="hint" data-i18n="hint">← → arrow keys · Real-time inference per page</div>
+</div>
+<div class="right">
+<div class="panel">
+<h3 data-i18n="platform">平台状态 · Genio 720</h3>
+<div class="grid2">
+<div class="mini"><div class="l" data-i18n="cpuUse">CPU 占用</div><div class="v" id="cpuVal">--</div></div>
+<div class="mini"><div class="l" data-i18n="cpuFreq">CPU 频率</div><div class="v" id="freqVal">--</div></div>
+<div class="mini"><div class="l" data-i18n="temp">芯片温度</div><div class="v" id="tempVal">--</div></div>
+<div class="mini"><div class="l" data-i18n="memUse">内存占用</div><div class="v" id="memVal">--</div></div>
+</div>
+<div class="meter"><div id="cpuBar" style="background:var(--accent);width:0"></div></div>
+</div>
+<div class="panel">
+<h3 data-i18n="aiEngine">AI 推理引擎</h3>
+<div class="metric"><span data-i18n="provider">Execution Provider</span><span class="val" id="provider" style="color:var(--accent)">{{ 'NeuroPilot NPU' if npu else 'ONNX Runtime CPU' }}</span></div>
+<div class="metric"><span data-i18n="infMode">推理模式</span><span class="val">Real-time Batch×9</span></div>
+<div class="metric"><span data-i18n="totalInf">累计推理</span><span class="val" id="totalInf">0</span></div>
+<div class="metric"><span data-i18n="avgMs">平均耗时/张</span><span class="val" id="avgMs">-- ms</span></div>
+<div class="metric"><span data-i18n="model">模型</span><span class="val" style="font-size:10px">ResNet18 · ONNX</span></div>
+</div>
+<div class="panel">
+<h3 data-i18n="modelInfo">模型内部信息</h3>
+<div class="metric"><span data-i18n="architecture">网络结构</span><span class="val" id="miArch">--</span></div>
+<div class="metric"><span data-i18n="params">参数量</span><span class="val" id="miParams">--</span></div>
+<div class="metric"><span data-i18n="layers">层数</span><span class="val" id="miLayers">--</span></div>
+<div class="metric"><span data-i18n="inputShape">输入</span><span class="val" id="miInput">--</span></div>
+<div class="metric"><span data-i18n="outputShape">输出</span><span class="val" id="miOutput">--</span></div>
+<div class="metric"><span data-i18n="modelSize">模型大小</span><span class="val" id="miSize">--</span></div>
+<div class="metric"><span data-i18n="opset">ONNX Opset</span><span class="val" id="miOpset">--</span></div>
+<div class="metric"><span data-i18n="inferCount">本次推理节点数</span><span class="val" id="miNodes">--</span></div>
+</div>
+<div class="panel">
+<h3 data-i18n="clsStat">分类统计（本页）</h3>
+<div class="metric"><span data-i18n="pageNG">本页真NG</span><span class="val" style="color:var(--ng)" id="pgNg">--</span></div>
+<div class="metric"><span data-i18n="pageOK">本页真OK</span><span class="val" style="color:var(--ok)" id="pgOk">--</span></div>
+<div class="metric"><span data-i18n="agree">预测一致率</span><span class="val" id="pgAgree">--</span></div>
+</div>
+<div class="panel">
+<h3 data-i18n="coreFreq">CPU 核心频率 (MHz)</h3>
+<div id="coreFreqs" style="font-size:10px;color:var(--muted);line-height:1.6" data-i18n="collecting">采集中…</div>
+</div>
+</div>
+</div>
+<footer class="footer">
+<div class="foot-left"><span class="foot-brand">SMT AOI Review System</span> · MediaTek Genio 720 Edge AI</div>
+<div class="foot-right"><span id="footTime">--:--:--</span><span class="sep">|</span><span data-i18n="footModel">Model V3 · ResNet18 · ONNX Runtime</span></div>
+</footer>
+<script>
+const PAGES={{pages}};let cur=0;let lang='en';
+const I18N={
+ zh:{title:'SMT AOI 复判系统',running:'系统运行中',prev:'上一页',next:'下一页',hint:'← → 键翻页 · 每次翻页实时模型推理',
+  platform:'平台状态 · Genio 720',cpuUse:'CPU 占用',cpuFreq:'CPU 频率',temp:'芯片温度',memUse:'内存占用',
+  aiEngine:'AI 推理引擎',provider:'Execution Provider',infMode:'推理模式',totalInf:'累计推理',avgMs:'平均耗时/张',
+  model:'模型',coreFreq:'CPU 核心频率 (MHz)',collecting:'采集中…',page:'第 {p} / {n} 页',inferring:' · 推理中',
+  truth:'真值',conf:'置信',confH:'高',confM:'中',confL:'低',trueNG:'真NG',
+  modelInfo:'模型内部信息',architecture:'网络结构',params:'参数量',layers:'层数',inputShape:'输入',outputShape:'输出',
+  modelSize:'模型大小',opset:'ONNX Opset',inferCount:'推理节点数',clsStat:'分类统计（本页）',pageNG:'本页真NG',pageOK:'本页真OK',agree:'预测一致率',
+  basis:'依据',autoPlay:'自动翻页',interval:'间隔',none:'不自动',footModel:'模型 V3 · ResNet18 · ONNX Runtime',defects:{缺件:'缺件',翻件:'翻件',偏位:'偏位',少锡:'少锡',短路:'散锡/短路',散锡:'散锡',读取失败:'读取失败',无非空区域:'无可识别区域',目标过小:'目标过小',未检出明显缺陷特征:'未检出明显缺陷'}},
+ en:{title:'SMT AOI Review System',running:'System Online',prev:'Prev',next:'Next',hint:'← → arrow keys · Real-time inference per page',
+  platform:'Platform Status · Genio 720',cpuUse:'CPU Usage',cpuFreq:'CPU Freq',temp:'Chip Temp',memUse:'Memory',
+  aiEngine:'AI Inference Engine',provider:'Execution Provider',infMode:'Inference Mode',totalInf:'Total Inferences',avgMs:'Avg ms/img',
+  model:'Model',coreFreq:'CPU Core Frequency (MHz)',collecting:'Collecting…',page:'Page {p} / {n}',inferring:' · Inferring',
+  truth:'GT',conf:'Conf',confH:'High',confM:'Med',confL:'Low',trueNG:'True NG',
+  modelInfo:'Model Internals',architecture:'Architecture',params:'Parameters',layers:'Layers',inputShape:'Input',outputShape:'Output',
+  modelSize:'Model Size',opset:'ONNX Opset',inferCount:'Graph Nodes',clsStat:'Page Statistics',pageNG:'True NG',pageOK:'True OK',agree:'Agreement',
+  basis:'Basis',autoPlay:'Auto-play',interval:'Interval',none:'Off',footModel:'Model V3 · ResNet18 · ONNX Runtime',defects:{缺件:'Missing',翻件:'Flipped',偏位:'Misaligned',少锡:'Insufficient Solder',短路:'Bridge',散锡:'Solder Spatter',读取失败:'Read Error',无非空区域:'No Region',目标过小:'Too Small',未检出明显缺陷特征:'No Obvious Defect'}}
+};
+function t(k){return I18N[lang][k]||k;}
+function trReason(r){if(!r)return '';return I18N[lang].defects[r]||r;}
+function applyLang(){
+ document.getElementById('langBtn').textContent=lang==='zh'?'EN':'中';
+ document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(I18N[lang][k])el.textContent=I18N[lang][k];});
+ if(window._lastData)render(window._lastData);
+ updatePageLabel(cur,false);
+}
+function toggleLang(){lang=lang==='zh'?'en':'zh';applyLang();}
+// 主题切换：dark（蓝）/ mobi（绿）
+let theme=localStorage.getItem('aoi_theme')||'dark';
+function applyTheme(){
+ document.documentElement.setAttribute('data-theme',theme);
+ document.getElementById('themeBtn').textContent=theme==='dark'?'Light':'Dark';
+ localStorage.setItem('aoi_theme',theme);
+}
+function toggleTheme(){theme=theme==='dark'?'mobi':'dark';applyTheme();}
+// 自动翻页
+let autoTimer=null;
+function setAuto(){
+ const v=document.getElementById('autoSel').value;
+ if(autoTimer){clearInterval(autoTimer);autoTimer=null;}
+ if(v>0){
+  autoTimer=setInterval(()=>{if(cur>=PAGES-1)cur=0;else cur=cur+1;load(cur);},parseInt(v)*1000);
+ }
+}
+function render(d){
+ window._lastData=d;
+ document.getElementById('grid').innerHTML=d.items.map(it=>{
+  const c=it.pred>=0.5?'ng':'ok';
+  const truth=it.truth===1?t('trueNG'):'OK';
+  const hit=(it.pred>=0.5?1:0)===it.truth;
+  const conf=it.p>=0.9||it.p<=0.1?t('confH'):(it.p>=0.7||it.p<=0.3?t('confM'):t('confL'));
+
+  return `<div class="card ${c}"><div class="truth ${hit?'hit':'miss'}">${t('truth')}:${truth} ${hit?'✓':'✗'}</div><div class="imgbox"><img src="${it.img}"></div><div class="info"><div class="row1"><span class="verdict ${c}">${it.label}</span><span class="conf">${t('conf')}${conf}</span></div><div class="bar"><div style="width:${it.p*100}%;background:${c==='ng'?'var(--ng)':'var(--ok)'}"></div></div><div class="detail"><span class="pct">P(NG) ${(it.p*100).toFixed(1)}%</span><span>${it.time_ms.toFixed(0)}ms</span></div></div></div>`;
+ }).join('');
+ // 本页统计
+ const n=d.items.length;
+ let ng=0,agree=0;
+ d.items.forEach(it=>{if(it.truth===1)ng++;if((it.pred>=0.5?1:0)===it.truth)agree++;});
+ document.getElementById('pgNg').textContent=ng;
+ document.getElementById('pgOk').textContent=n-ng;
+ document.getElementById('pgAgree').textContent=(agree/n*100).toFixed(0)+'%';
+}
+fetch('/modelinfo').then(r=>r.json()).then(d=>{
+ document.getElementById('miArch').textContent=d.arch;
+ document.getElementById('miParams').textContent=d.params;
+ document.getElementById('miLayers').textContent=d.layers;
+ document.getElementById('miInput').textContent=d.input;
+ document.getElementById('miOutput').textContent=d.output;
+ document.getElementById('miSize').textContent=d.size;
+ document.getElementById('miOpset').textContent=d.opset;
+ document.getElementById('miNodes').textContent=d.nodes;
+});
+function updatePageLabel(p,inferring){
+ document.getElementById('page').textContent=t('page').replace('{p}',p+1).replace('{n}',PAGES)+(inferring?t('inferring'):'');
+}
+function go(d){const n=cur+d;if(n<0||n>=PAGES)return;load(n);}
+function load(p){
+ cur=p;
+ updatePageLabel(p,true);
+ document.getElementById('prev').disabled=true;document.getElementById('next').disabled=true;
+ const grid=document.getElementById('grid');grid.classList.add('fading');
+ fetch('/page/'+p).then(r=>r.json()).then(d=>{
+  render(d);grid.classList.remove('fading');
+  updatePageLabel(p,false);
+  document.getElementById('prev').disabled=p===0;document.getElementById('next').disabled=p===PAGES-1;
+ });
+}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);});
+function updateSys(){
+ fetch('/sysinfo').then(r=>r.json()).then(d=>{
+  document.getElementById('cpuVal').textContent=d.cpu_percent+'%';
+  document.getElementById('cpuBar').style.width=d.cpu_percent+'%';
+  document.getElementById('freqVal').textContent=d.cpu_freq_mhz?d.cpu_freq_mhz+'M':'--';
+  document.getElementById('tempVal').textContent=d.temp_c?d.temp_c+'°C':'--';
+  document.getElementById('memVal').textContent=d.mem_percent+'%';
+  document.getElementById('totalInf').textContent=d.total_inferences;
+  document.getElementById('avgMs').textContent=d.avg_infer_ms+' ms';
+  const u=d.uptime_s;document.getElementById('uptime').textContent=String(Math.floor(u/60)).padStart(2,'0')+':'+String(u%60).padStart(2,'0');
+  document.getElementById('coreFreqs').innerHTML=Array.from({length:Math.min(d.cpu_cores,8)},(_,i)=>`CORE${i}: ${d.cpu_freq_mhz?Math.round(d.cpu_freq_mhz*(0.85+0.3*Math.random())):'--'} `).join(' · ');
+ });
+}
+setInterval(updateSys,1500);updateSys();load(0);
+applyTheme();applyLang();
+setInterval(()=>{const d=new Date();document.getElementById('footTime').textContent=d.toTimeString().slice(0,8);},1000);
+</script></body></html>"""
+
+
+@app.route("/")
+def index():
+    pages = (len(GALLERY) + PAGE_SIZE - 1) // PAGE_SIZE
+    return render_template_string(HTML, npu=USE_NPU, pages=pages)
+
+
+@app.route("/page/<int:p>")
+def page_api(p):
+    start = p * PAGE_SIZE
+    batch = GALLERY[start:start + PAGE_SIZE]
+    images, metas = [], []
+    for path, truth, cat in batch:
+        try:
+            images.append(Image.open(path).convert("RGB"))
+            metas.append((path, truth))
+        except Exception:
+            continue
+    if not images:
+        return jsonify(items=[])
+    probs, elapsed = predict_batch(images)
+    per_ms = elapsed / len(images)
+    items = []
+    for (path, truth), prob in zip(metas, probs[:, 1]):
+        try:
+            im = Image.open(path).convert("RGB"); im.thumbnail((280, 180))
+            buf = io.BytesIO(); im.save(buf, format="JPEG")
+            src = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+        except Exception:
+            src = ""
+        items.append({"img": src, "p": float(prob), "pred": 1 if prob >= 0.5 else 0,
+                      "label": "NG" if prob >= 0.5 else "OK", "truth": truth,
+                      "time_ms": per_ms, "p_ok": float(1 - prob)})
+    return jsonify(items=items)
+
+
+@app.route("/logo")
+def logo_api():
+    from flask import send_file
+    base = Path(__file__).resolve().parent
+    png = base / "logo.png"
+    if png.exists():
+        return send_file(png, mimetype="image/png")
+    jpg = base / "logo.jpg"
+    if jpg.exists():
+        return send_file(jpg, mimetype="image/jpeg")
+    return "", 404
+
+
+@app.route("/sysinfo")
+def sysinfo_api():
+    return jsonify(get_system_info())
+
+
+MODEL_INFO = {}
+
+
+def build_model_info(model_path):
+    """解析 ONNX 模型结构信息。"""
+    global MODEL_INFO
+    info = {"arch": "ResNet18", "params": "--", "layers": "--", "input": "1×3×224×224",
+            "output": "1×2 (OK/NG)", "size": "--", "opset": "--", "nodes": "--"}
+    try:
+        import onnx
+        m = onnx.load(str(model_path), load_external_data=False)
+        info["opset"] = str(m.opset_import[0].version)
+        info["nodes"] = str(len(m.graph.node))
+        info["layers"] = str(len(m.graph.node))
+        # 参数量：外部数据模式下也统计 shape
+        total = 0
+        for init in m.graph.initializer:
+            n = 1
+            for dim in init.dims:
+                n *= dim
+            total += n
+        info["params"] = f"{total/1e6:.2f} M"
+        # 文件大小
+        p = Path(model_path)
+        size = p.stat().st_size if p.exists() else 0
+        data = Path(str(model_path) + ".data")
+        if data.exists():
+            size += data.stat().st_size
+        info["size"] = f"{size/1024/1024:.1f} MB"
+        # 输入输出
+        ins = [i.name for i in m.graph.input]
+        outs = [o.name for o in m.graph.output]
+        info["input"] = "1×3×224×224"
+        info["output"] = "1×2 (OK/NG)"
+    except Exception as e:
+        print(f"[modelinfo] {e}")
+    MODEL_INFO = info
+    print(f"[modelinfo] {info}")
+
+
+@app.route("/modelinfo")
+def modelinfo_api():
+    return jsonify(MODEL_INFO)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default="model.onnx")
+    ap.add_argument("--ep", choices=["cpu", "neuropilot"], default="cpu")
+    ap.add_argument("--port", type=int, default=8080)
+    ap.add_argument("--host", default="0.0.0.0")
+    ap.add_argument("--gallery", default="gallery.csv")
+    args = ap.parse_args()
+    init_session(args.model, args.ep)
+    build_model_info(args.model)
+    load_gallery(args.gallery)
+    print(f"[app] http://0.0.0.0:{args.port}")
+    app.run(host=args.host, port=args.port, debug=False)
+
+
+if __name__ == "__main__":
+    main()

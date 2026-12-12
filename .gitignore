@@ -2,3 +2,12 @@ node_modules
 dist
 *.local
 .DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local deploy leftovers
+archive/

@@ -11,10 +11,32 @@ G5100-AI-benchmarks/
 ├── .github/workflows/deploy.yml   # GitHub Pages build and deployment workflow
 ├── Website/                       # Frontend source code (Vue 3 + Vite)
 ├── Rawdata/                       # Raw benchmark logs and test data
-└── Docs/                          # Related documentation
+├── Docs/                          # Related documentation
+├── AOIReview_WebDemo/             # SMT AOI review web demo (Flask + ResNet18 ONNX)
+└── AOIReview_Genio720_Deploy/     # Genio 720 NPU deployment assets (NeuroPilot EP)
 ```
 
 The `.gitkeep` files in `Rawdata/` and `Docs/` are placeholders and can be replaced with real files.
+
+## AOI Review Demo
+
+`AOIReview_WebDemo/` is a runnable demo: a ResNet18 classifier re-judges SMT component crops
+reported as NG by the AOI machine, shown in a 9-up web grid with live Genio 720 telemetry. It ships
+with the model (43 MB external weights) and 723 gallery images.
+
+```bash
+cd AOIReview_WebDemo
+pip install flask numpy pillow onnxruntime
+python3 app.py --port 8080
+```
+
+`AOIReview_Genio720_Deploy/` contains the NeuroPilot execution provider libraries (v0.4.0,
+`linux-aarch64`) and a board-side self-check script. Images are committed only in
+`AOIReview_WebDemo/gallery_images/` and are resolved relative to `app.py`; the deploy guide
+describes the exact `/opt/aoi-review/` layout on the board.
+
+See [`AOIReview_WebDemo/README.md`](AOIReview_WebDemo/README.md) and
+[`AOIReview_Genio720_Deploy/README.md`](AOIReview_Genio720_Deploy/README.md) for details.
 
 ## Local Development
 
