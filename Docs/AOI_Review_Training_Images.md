@@ -84,7 +84,7 @@ fully fresh evaluation, at the cost of comparability.
 | Architecture | ResNet18, 2-class head |
 | Input | Resize 256 → CenterCrop 224, ImageNet normalization |
 | Output | `1×2` logits (OK / NG) |
-| Weights | [`../AOI_Review/AOIReview_WebDemo/model.onnx`](../AOI_Review/AOIReview_WebDemo/model.onnx) + `.data` |
+| Weights | [`../AOI_Review/AOIReview_WebDemo/aoi_review_resnet18_mobiwire_v4.onnx`](../AOI_Review/AOIReview_WebDemo/aoi_review_resnet18_mobiwire_v4.onnx) (single file) |
 
 Indicative scores on a held-out board split: AUC 0.9837, precision 0.9218, recall 0.9344, F1 0.9281.
 These are internal numbers on the same distribution, not an independent benchmark.

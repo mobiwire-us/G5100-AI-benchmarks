@@ -654,7 +654,7 @@ def modelinfo_api():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="model.onnx")
+    ap.add_argument("--model", default="aoi_review_resnet18_mobiwire_v4.onnx")
     ap.add_argument("--ep", choices=["cpu", "neuropilot"], default="cpu")
     ap.add_argument("--port", type=int, default=8080)
     ap.add_argument("--host", default="0.0.0.0")

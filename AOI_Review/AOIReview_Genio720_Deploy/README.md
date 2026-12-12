@@ -63,8 +63,7 @@ Deploy to `/opt/aoi-review` and keep the relative structure intact — `app.py` 
 ├── gallery_images/                 # from AOIReview_WebDemo/gallery_images/
 │   ├── OK/
 │   └── NG/
-├── model.onnx                      # from AOIReview_WebDemo/
-├── model.onnx.data                 # from AOIReview_WebDemo/
+├── aoi_review_resnet18_mobiwire_v4.onnx   # from AOIReview_WebDemo/ (single file)
 ├── logo.png                        # from AOIReview_WebDemo/
 └── lib/                            # from AOIReview_Genio720_Deploy/lib/
     ├── libonnxruntime_providers_neuropilot.so
@@ -84,7 +83,7 @@ Images are not stored twice. Assemble the board directory from both directories:
 ssh root@<board-ip> 'mkdir -p /opt/aoi-review'
 scp AOIReview_Genio720_Deploy/app.py root@<board-ip>:/opt/aoi-review/
 scp -r AOIReview_Genio720_Deploy/lib root@<board-ip>:/opt/aoi-review/
-scp AOIReview_WebDemo/gallery.csv AOIReview_WebDemo/model.onnx AOIReview_WebDemo/model.onnx.data \
+scp AOIReview_WebDemo/gallery.csv AOIReview_WebDemo/aoi_review_resnet18_mobiwire_v4.onnx \
     AOIReview_WebDemo/logo.png root@<board-ip>:/opt/aoi-review/
 scp -r AOIReview_WebDemo/gallery_images root@<board-ip>:/opt/aoi-review/
 ```
@@ -173,7 +172,7 @@ systemctl enable --now aoi-review
 | `[app] NeuroPilot EP 注册失败，回退 CPU` | Neuron runtime missing, or EP libraries not in `lib/` | Install the Neuron runtime, verify `lib/` contents |
 | `libneuron_op_capability.so could not be loaded` | Capability library missing beside the EP | Copy both files from `lib/` |
 | `npu=False` in the app log | EP registered but session rejected it | Check that the model ops are supported by the NPU |
-| `InvalidProtobuf` / opset errors | `model.onnx` and `model.onnx.data` separated | Keep both files in the same directory |
+| `InvalidProtobuf` / opset errors | External-data model split across directories | The shipped model is single-file; if you re-export with external data, keep the `.data` beside the `.onnx` |
 
 The EP is strict about ABI: on a mismatch, registration fails rather than degrading, which is why
 the app wraps registration in a try/except and reports the effective providers.

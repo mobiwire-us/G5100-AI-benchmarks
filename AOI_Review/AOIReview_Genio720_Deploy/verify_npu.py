@@ -19,7 +19,8 @@ BASE = Path(__file__).resolve().parent
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default=str(BASE.parent / "AOIReview_WebDemo" / "model.onnx"))
+    ap.add_argument("--model",
+                    default=str(BASE.parent / "AOIReview_WebDemo" / "aoi_review_resnet18_mobiwire_v4.onnx"))
     ap.add_argument("--ep-lib", default=str(BASE / "lib" / "libonnxruntime_providers_neuropilot.so"))
     args = ap.parse_args()
 
@@ -36,9 +37,15 @@ def main():
     if not ep_lib.exists():
         print(f"FAIL: EP library not found at {ep_lib}")
         return 1
-    for companion in ("model.onnx.data",):
-        c = model_path.parent / companion
-        print(f"            {companion}: {'present' if c.exists() else 'MISSING'}")
+    import onnx
+    ext = [e.value for t in onnx.load(str(model_path), load_external_data=False).graph.initializer
+           for e in t.external_data if e.key == "location"]
+    if ext:
+        for companion in sorted(set(ext)):
+            c = model_path.parent / companion
+            print(f"            external {companion}: {'present' if c.exists() else 'MISSING'}")
+    else:
+        print("            external data: none (single-file model)")
 
     try:
         ort.register_execution_provider_library("NeuroPilot", str(ep_lib))

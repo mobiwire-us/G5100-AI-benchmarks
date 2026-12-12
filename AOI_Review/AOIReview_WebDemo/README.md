@@ -10,8 +10,7 @@ classification statistics, and Genio 720 platform telemetry.
 | File | Description |
 | --- | --- |
 | `app.py` | Flask application: inference, web UI, platform telemetry |
-| `model.onnx` | ResNet18 graph, opset 13 |
-| `model.onnx.data` | External weight data for `model.onnx` (43 MB) |
+| `aoi_review_resnet18_mobiwire_v4.onnx` | ResNet18, opset 18, single file with embedded weights (43 MB) |
 | `gallery.csv` | Gallery index: `image_path,category,is_true_ng` |
 | `gallery_images/` | Component crop images, 723 files (361 OK / 362 NG) |
 | `logo.png` | UI logo |
@@ -86,7 +85,7 @@ File naming follows the source AOI machine:
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `--model` | `model.onnx` | Path to the ONNX model |
+| `--model` | `aoi_review_resnet18_mobiwire_v4.onnx` | Path to the ONNX model |
 | `--ep` | `cpu` | Execution provider: `cpu` or `neuropilot` |
 | `--host` | `0.0.0.0` | Bind address |
 | `--port` | `8080` | HTTP port |
